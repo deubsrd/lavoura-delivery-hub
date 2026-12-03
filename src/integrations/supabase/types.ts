@@ -514,6 +514,7 @@ export type Database = {
           data_prevista_retorno: string | null
           desconto_descricao: string | null
           distancia_km: number | null
+          forma_pagamento: string | null
           horario_coleta: string | null
           id: string
           ip_origem: string | null
@@ -560,6 +561,7 @@ export type Database = {
           data_prevista_retorno?: string | null
           desconto_descricao?: string | null
           distancia_km?: number | null
+          forma_pagamento?: string | null
           horario_coleta?: string | null
           id?: string
           ip_origem?: string | null
@@ -605,6 +607,7 @@ export type Database = {
           data_prevista_retorno?: string | null
           desconto_descricao?: string | null
           distancia_km?: number | null
+          forma_pagamento?: string | null
           horario_coleta?: string | null
           id?: string
           ip_origem?: string | null

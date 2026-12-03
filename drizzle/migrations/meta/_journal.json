@@ -15,6 +15,13 @@
       "when": 1796263881935,
       "tag": "0001_restrict_midia_propaganda_read",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796263911072,
+      "tag": "0002_forma_pagamento_pedido",
+      "breakpoints": true
     }
   ]
 }
