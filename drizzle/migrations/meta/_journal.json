@@ -8,6 +8,13 @@
       "when": 1790965210949,
       "tag": "0000_grant_stock_rls_helpers_to_authenticated",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796263881935,
+      "tag": "0001_restrict_midia_propaganda_read",
+      "breakpoints": true
     }
   ]
 }
