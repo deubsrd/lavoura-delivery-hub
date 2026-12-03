@@ -26,7 +26,7 @@ export const listarConvites = createServerFn({ method: "POST" })
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: unidades, error } = await supabaseAdmin
-      .from("unidades")
+      .from("delivery_unidades")
       .select("nome, cidade, codigo_convite")
       .order("nome");
     if (error) throw new Error(error.message);

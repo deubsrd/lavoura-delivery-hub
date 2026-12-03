@@ -45,7 +45,7 @@ export const obterEnderecoUnidade = createServerFn({ method: "GET" })
     const { unidadeId } = await exigirAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data, error } = await supabaseAdmin
-      .from("unidades")
+      .from("delivery_unidades")
       .select("endereco_completo, latitude, longitude")
       .eq("id", unidadeId)
       .maybeSingle();
@@ -87,7 +87,7 @@ export const salvarEnderecoUnidade = createServerFn({ method: "POST" })
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin
-      .from("unidades")
+      .from("delivery_unidades")
       .update(atualizacao)
       .eq("id", unidadeId);
     if (error) throw new Error(error.message);
@@ -118,7 +118,7 @@ export const salvarIdentificacaoUnidade = createServerFn({ method: "POST" })
     const { unidadeId } = await exigirAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin
-      .from("unidades")
+      .from("delivery_unidades")
       .update({ nome: data.nome, cidade: data.cidade })
       .eq("id", unidadeId);
     if (error) throw new Error(error.message);
@@ -137,7 +137,7 @@ export const obterMidiaPropaganda = createServerFn({ method: "GET" })
     const { unidadeId } = await exigirAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data, error } = await supabaseAdmin
-      .from("unidades")
+      .from("delivery_unidades")
       .select("midia_propaganda_url, midia_propaganda_tipo")
       .eq("id", unidadeId)
       .maybeSingle();
@@ -165,7 +165,7 @@ export const salvarMidiaPropaganda = createServerFn({ method: "POST" })
     const { unidadeId } = await exigirAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin
-      .from("unidades")
+      .from("delivery_unidades")
       .update({ midia_propaganda_url: data.url, midia_propaganda_tipo: data.tipo })
       .eq("id", unidadeId);
     if (error) throw new Error(error.message);
@@ -183,7 +183,7 @@ export const removerMidiaPropaganda = createServerFn({ method: "POST" })
     const { unidadeId } = await exigirAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin
-      .from("unidades")
+      .from("delivery_unidades")
       .update({ midia_propaganda_url: null, midia_propaganda_tipo: null })
       .eq("id", unidadeId);
     if (error) throw new Error(error.message);
@@ -270,7 +270,7 @@ export const obterConviteUnidade = createServerFn({ method: "GET" })
     const { unidadeId } = await exigirAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data, error } = await supabaseAdmin
-      .from("unidades")
+      .from("delivery_unidades")
       .select("codigo_convite")
       .eq("id", unidadeId)
       .maybeSingle();

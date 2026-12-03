@@ -7,7 +7,7 @@ export const validarCodigoConvite = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<boolean> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: unidade, error } = await supabaseAdmin
-      .from("unidades")
+      .from("delivery_unidades")
       .select("id")
       .eq("codigo_convite", data.codigo)
       .maybeSingle();
@@ -47,7 +47,7 @@ export const garantirVinculoAtendente = createServerFn({ method: "POST" })
     }
 
     const { data: unidade, error: unidadeErr } = await supabaseAdmin
-      .from("unidades")
+      .from("delivery_unidades")
       .select("id")
       .eq("codigo_convite", meta.data.codigo_convite.trim())
       .maybeSingle();

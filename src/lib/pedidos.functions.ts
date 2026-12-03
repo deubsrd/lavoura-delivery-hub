@@ -59,7 +59,7 @@ export const getUnidadeBySlug = createServerFn({ method: "GET" })
 async function buscarUnidadeCompletaPorSlug(slug: string) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data: unidade, error } = await supabaseAdmin
-    .from("unidades")
+    .from("delivery_unidades")
     .select(
       "id, nome, slug, cidade, prazo_padrao_horas, hora_limite_pedido, quantidade_maquinas, latitude, longitude, endereco_completo",
     )
@@ -821,7 +821,7 @@ async function criarPedidoBalcaoInterno(params: {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
   const { data: unidade, error: unidadeErr } = await supabaseAdmin
-    .from("unidades")
+    .from("delivery_unidades")
     .select("id, hora_limite_pedido, quantidade_maquinas")
     .eq("id", params.unidadeId)
     .single();
@@ -1050,7 +1050,7 @@ export const criarPedidoManual = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: unidadeRow, error: unidadeErr } = await supabaseAdmin
-      .from("unidades")
+      .from("delivery_unidades")
       .select("slug")
       .eq("id", unidadeId)
       .single();

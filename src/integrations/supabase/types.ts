@@ -42,7 +42,7 @@ export type Database = {
             foreignKeyName: "atendentes_unidade_id_fkey"
             columns: ["unidade_id"]
             isOneToOne: false
-            referencedRelation: "unidades"
+            referencedRelation: "delivery_unidades"
             referencedColumns: ["id"]
           },
           {
@@ -121,7 +121,7 @@ export type Database = {
             foreignKeyName: "clientes_unidade_id_fkey"
             columns: ["unidade_id"]
             isOneToOne: false
-            referencedRelation: "unidades"
+            referencedRelation: "delivery_unidades"
             referencedColumns: ["id"]
           },
           {
@@ -167,7 +167,7 @@ export type Database = {
             foreignKeyName: "configuracao_precos_unidade_id_fkey"
             columns: ["unidade_id"]
             isOneToOne: true
-            referencedRelation: "unidades"
+            referencedRelation: "delivery_unidades"
             referencedColumns: ["id"]
           },
           {
@@ -207,7 +207,7 @@ export type Database = {
             foreignKeyName: "faixas_delivery_unidade_id_fkey"
             columns: ["unidade_id"]
             isOneToOne: false
-            referencedRelation: "unidades"
+            referencedRelation: "delivery_unidades"
             referencedColumns: ["id"]
           },
           {
@@ -256,7 +256,7 @@ export type Database = {
             foreignKeyName: "horarios_unidade_unidade_id_fkey"
             columns: ["unidade_id"]
             isOneToOne: false
-            referencedRelation: "unidades"
+            referencedRelation: "delivery_unidades"
             referencedColumns: ["id"]
           },
           {
@@ -317,7 +317,7 @@ export type Database = {
             foreignKeyName: "itens_unidade_id_fkey"
             columns: ["unidade_id"]
             isOneToOne: false
-            referencedRelation: "unidades"
+            referencedRelation: "delivery_unidades"
             referencedColumns: ["id"]
           },
           {
@@ -376,7 +376,7 @@ export type Database = {
             foreignKeyName: "lancamentos_diarios_unidade_id_fkey"
             columns: ["unidade_id"]
             isOneToOne: false
-            referencedRelation: "unidades"
+            referencedRelation: "delivery_unidades"
             referencedColumns: ["id"]
           },
           {
@@ -659,7 +659,7 @@ export type Database = {
             foreignKeyName: "pedidos_delivery_unidade_id_fkey"
             columns: ["unidade_id"]
             isOneToOne: false
-            referencedRelation: "unidades"
+            referencedRelation: "delivery_unidades"
             referencedColumns: ["id"]
           },
           {
@@ -705,7 +705,7 @@ export type Database = {
             foreignKeyName: "precos_por_horario_unidade_id_fkey"
             columns: ["unidade_id"]
             isOneToOne: false
-            referencedRelation: "unidades"
+            referencedRelation: "delivery_unidades"
             referencedColumns: ["id"]
           },
           {
@@ -754,7 +754,7 @@ export type Database = {
             foreignKeyName: "promocoes_dia_semana_unidade_id_fkey"
             columns: ["unidade_id"]
             isOneToOne: false
-            referencedRelation: "unidades"
+            referencedRelation: "delivery_unidades"
             referencedColumns: ["id"]
           },
           {
@@ -766,7 +766,7 @@ export type Database = {
           },
         ]
       }
-      unidades: {
+      delivery_unidades: {
         Row: {
           cidade: string
           codigo_convite: string

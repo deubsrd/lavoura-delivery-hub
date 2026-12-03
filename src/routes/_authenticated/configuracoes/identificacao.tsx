@@ -62,7 +62,7 @@ function SecaoIdentificacao({ unidadeId }: { unidadeId: string }) {
     queryKey: ["identificacao-unidade", unidadeId],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("unidades")
+        .from("delivery_unidades")
         .select("nome, cidade, slug")
         .eq("id", unidadeId)
         .maybeSingle();
