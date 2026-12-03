@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.15"
   }
   public: {
     Tables: {
@@ -22,6 +22,7 @@ export type Database = {
           role: Database["public"]["Enums"]["atendente_role"]
           unidade_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id: string
@@ -74,6 +75,7 @@ export type Database = {
           unidade_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           cpf: string
           created_at?: string
@@ -141,6 +143,7 @@ export type Database = {
           valor_lavagem_por_cesto: number
           valor_secagem_por_cesto: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -184,6 +187,7 @@ export type Database = {
           unidade_id: string
           valor: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           distancia_ate_km: number
@@ -226,6 +230,7 @@ export type Database = {
           unidade_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           created_at?: string
@@ -278,6 +283,7 @@ export type Database = {
           unidade_medida: Database["public"]["Enums"]["unidade_medida_item"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           categoria: Database["public"]["Enums"]["categoria_item"]
@@ -335,6 +341,7 @@ export type Database = {
           updated_at: string
           usuario_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           data: string
@@ -397,6 +404,7 @@ export type Database = {
           resposta: string | null
           sucesso: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           dias_autonomia?: number | null
@@ -432,6 +440,7 @@ export type Database = {
           status_notificado: Database["public"]["Enums"]["pedido_status"]
           sucesso: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -466,6 +475,7 @@ export type Database = {
           status: Database["public"]["Enums"]["pedido_status"]
           timestamp: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           observacao?: string | null
@@ -509,7 +519,6 @@ export type Database = {
           ip_origem: string | null
           item_id: string | null
           item_quantidade: number | null
-          forma_pagamento: string | null
           mesmo_endereco_entrega: boolean | null
           motivo_cancelamento: string | null
           motoboy_nome: string | null
@@ -537,6 +546,7 @@ export type Database = {
           valor_total: number | null
           visualizado_em: string | null
         }
+        ComputedFields: never
         Insert: {
           bairro?: string | null
           bairro_entrega?: string | null
@@ -555,7 +565,6 @@ export type Database = {
           ip_origem?: string | null
           item_id?: string | null
           item_quantidade?: number | null
-          forma_pagamento?: string | null
           mesmo_endereco_entrega?: boolean | null
           motivo_cancelamento?: string | null
           motoboy_nome?: string | null
@@ -601,7 +610,6 @@ export type Database = {
           ip_origem?: string | null
           item_id?: string | null
           item_quantidade?: number | null
-          forma_pagamento?: string | null
           mesmo_endereco_entrega?: boolean | null
           motivo_cancelamento?: string | null
           motoboy_nome?: string | null
@@ -670,6 +678,7 @@ export type Database = {
           unidade_id: string
           valor_cesto: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           dia_semana: number
@@ -716,6 +725,7 @@ export type Database = {
           unidade_id: string
           valor: number
         }
+        ComputedFields: never
         Insert: {
           aplica_em?: Database["public"]["Enums"]["aplica_desconto_em"]
           ativo?: boolean
@@ -772,6 +782,7 @@ export type Database = {
           quantidade_maquinas: number
           slug: string
         }
+        ComputedFields: never
         Insert: {
           cidade: string
           codigo_convite?: string
@@ -826,6 +837,7 @@ export type Database = {
           prazo_padrao_horas: number | null
           slug: string | null
         }
+        ComputedFields: never
         Insert: {
           cidade?: string | null
           created_at?: string | null
@@ -856,8 +868,8 @@ export type Database = {
       }
     }
     Functions: {
-      minha_unidade_id: { Args: never; Returns: string }
-      sou_admin: { Args: never; Returns: boolean }
+      minha_unidade_id: { Args: Record<PropertyKey, never>; Returns: string }
+      sou_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       unidade_por_codigo_convite: { Args: { codigo: string }; Returns: string }
     }
     Enums: {
