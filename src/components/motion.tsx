@@ -493,3 +493,39 @@ export function OndaDivisoria({ className }: { className?: string | undefined })
     </div>
   );
 }
+
+/* ── Vídeo que só toca enquanto está na tela (economiza dados no celular) ── */
+export function VideoNaTela({
+  src,
+  poster,
+  className,
+  mudo = true,
+}: {
+  src: string;
+  poster?: string | undefined;
+  className?: string | undefined;
+  mudo?: boolean | undefined;
+}) {
+  const { ref, visivel } = useEmTela<HTMLVideoElement>({ uma_vez: false, limiar: 0.25 });
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    if (visivel) void v.play().catch(() => {});
+    else v.pause();
+  }, [visivel, ref]);
+  useEffect(() => {
+    if (ref.current) ref.current.muted = mudo;
+  }, [mudo, ref]);
+  return (
+    <video
+      ref={ref}
+      src={src}
+      poster={poster}
+      muted={mudo}
+      loop
+      playsInline
+      preload="metadata"
+      className={className}
+    />
+  );
+}

@@ -1,6 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { ArrowRight, Clock, Truck, Sparkles, ShieldCheck } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import {
+  ArrowRight,
+  Clock,
+  Gift,
+  Truck,
+  Sparkles,
+  ShieldCheck,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
 
 import {
   DrumRing,
@@ -11,6 +20,7 @@ import {
   OndaDivisoria,
   Reveal,
   ScrollProgress,
+  VideoNaTela,
 } from "@/components/motion";
 
 import { getUnidadeBySlug } from "@/lib/pedidos.functions";
@@ -58,6 +68,69 @@ function PalavraRotativa({ alinhamento = "" }: { alinhamento?: string }) {
         ))}
       </span>
     </span>
+  );
+}
+
+/** Reel em um celular, com botão para ligar o som. */
+function CelularReel() {
+  const [mudo, setMudo] = useState(true);
+  return (
+    <div className="relative mx-auto w-full max-w-[300px]">
+      <div
+        aria-hidden
+        className="absolute -inset-4 rotate-[-4deg] rounded-[3rem] bg-lavoura-terracotta/90 shadow-[0_8px_0_#b85f33]"
+      />
+      <div className="float-slow relative">
+        <div className="relative aspect-[9/16] overflow-hidden rounded-[2.6rem] border-[10px] border-lavoura-night bg-lavoura-night shadow-[0_30px_60px_rgba(26,36,32,0.45)]">
+          <span
+            aria-hidden
+            className="absolute top-2 left-1/2 z-10 h-5 w-24 -translate-x-1/2 rounded-full bg-lavoura-night"
+          />
+          <VideoNaTela
+            src="/delivery/reel-delivery.mp4"
+            poster="/delivery/reel-delivery-poster.jpg"
+            mudo={mudo}
+            className="h-full w-full object-cover"
+          />
+          <button
+            type="button"
+            onClick={() => setMudo((m) => !m)}
+            className="tag-glass absolute right-3 bottom-3 z-10 cursor-pointer py-2 transition hover:bg-black/60"
+            aria-label={mudo ? "Ligar o som do vídeo" : "Desligar o som do vídeo"}
+          >
+            {mudo ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
+            {mudo ? "Som" : "Mudo"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Card de foto/vídeo com legenda, borda branca e leve inclinação. */
+function CardMidia({
+  children,
+  legenda,
+  inclinacao,
+  className = "",
+}: {
+  children: ReactNode;
+  legenda: string;
+  inclinacao: string;
+  className?: string;
+}) {
+  return (
+    <figure
+      className={`group relative overflow-hidden rounded-[1.75rem] border-[5px] border-white bg-lavoura-sand shadow-[0_18px_40px_rgba(26,36,32,0.18)] transition-transform duration-500 hover:rotate-0 hover:-translate-y-1 ${inclinacao} ${className}`}
+    >
+      <div className="h-full w-full transition-transform duration-700 ease-out group-hover:scale-105">
+        {children}
+      </div>
+      <figcaption className="card-dark-glass absolute bottom-3 left-3 flex items-center gap-2 px-3 py-2 text-xs font-extrabold tracking-wide text-white uppercase">
+        <span className="size-2 rounded-full bg-lavoura-terracotta" />
+        {legenda}
+      </figcaption>
+    </figure>
   );
 }
 
@@ -296,11 +369,110 @@ function Index() {
         </ol>
       </section>
 
+      {/* ── Chega assim: fotos e vídeos reais das entregas ───── */}
+      <section className="relative overflow-hidden bg-lavoura-sand/60 py-20 sm:py-28">
+        <div
+          aria-hidden
+          className="pulse-soft absolute -top-20 -left-20 h-80 w-80 rounded-full bg-lavoura-sky/10 blur-[100px]"
+        />
+        <div className="relative mx-auto max-w-6xl px-5 md:px-8">
+          <div className="text-center">
+            <Reveal>
+              <span className="kicker" style={{ color: "#2f86b8" }}>
+                Do jeito que chega
+              </span>
+            </Reveal>
+            <Reveal atraso={0.08}>
+              <h2 className="ttl mt-4 text-[clamp(34px,6.2vw,64px)]">
+                <span className="tarja">Chega assim</span>
+                <br />
+                <span className="imp">na sua porta!</span>
+              </h2>
+            </Reveal>
+            <Reveal atraso={0.16}>
+              <p className="mx-auto mt-4 max-w-md text-muted-foreground">
+                Roupa lavada, seca, dobrada e embalada, com laço e um mimo em cada pedido.
+              </p>
+            </Reveal>
+          </div>
+
+          <div className="mt-14 grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
+            <Reveal direcao="right" className="lg:col-span-5">
+              <CelularReel />
+            </Reveal>
+
+            <div className="grid grid-cols-2 gap-4 sm:gap-5 lg:col-span-7">
+              <Reveal atraso={0.05} direcao="up">
+                <CardMidia
+                  legenda="Laço e mimo"
+                  inclinacao="-rotate-[1.5deg]"
+                  className="aspect-[4/5]"
+                >
+                  <img
+                    src="/delivery/pacotes-presente.jpg"
+                    alt="Pacotes de roupa limpa embalados com laço verde, tag da Lavoura e bombom"
+                    loading="lazy"
+                    className="h-full w-full object-cover object-[50%_60%]"
+                  />
+                </CardMidia>
+              </Reveal>
+              <Reveal atraso={0.15} direcao="up">
+                <CardMidia
+                  legenda="Pronta pra guardar"
+                  inclinacao="rotate-[1.5deg]"
+                  className="aspect-[4/5]"
+                >
+                  <VideoNaTela
+                    src="/delivery/pacotes-laco.mp4"
+                    poster="/delivery/pacotes-laco-poster.jpg"
+                    className="h-full w-full object-cover"
+                  />
+                </CardMidia>
+              </Reveal>
+              <Reveal atraso={0.25} direcao="up" className="col-span-2">
+                <CardMidia
+                  legenda="Dobrada e embalada"
+                  inclinacao="rotate-[-0.5deg]"
+                  className="aspect-[2/1]"
+                >
+                  <img
+                    src="/delivery/pacote-dobrado.jpg"
+                    alt="Pacote de roupas dobradas e embaladas em plástico, pronto para entrega"
+                    loading="lazy"
+                    className="h-full w-full object-cover object-[50%_45%]"
+                  />
+                </CardMidia>
+              </Reveal>
+            </div>
+          </div>
+
+          <Reveal className="mt-12 text-center">
+            <Link
+              to="/$slug/pedido"
+              params={{ slug: SLUG_UNIDADE_HOME }}
+              className="btn-lavoura btn-lavoura-lg group"
+            >
+              <Gift className="size-5" /> Quero receber assim
+              <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
+            </Link>
+          </Reveal>
+        </div>
+      </section>
+
       {/* ── Chamada final ──────────────────────────────────── */}
-      <section className="px-5 pb-16 md:px-8">
+      <section className="px-5 pt-20 pb-16 md:px-8">
         <Reveal direcao="scale" className="mx-auto max-w-6xl">
           <div className="relative overflow-hidden rounded-[2rem] px-6 py-14 text-center text-primary-foreground sm:px-12 sm:py-20">
             <FundoLavoura bolhas={10} tambor={false} />
+            <VideoNaTela
+              src="/delivery/pacotes-laco.mp4"
+              poster="/delivery/pacotes-laco-poster.jpg"
+              className="absolute inset-0 h-full w-full object-cover opacity-25 mix-blend-luminosity"
+            />
+            <div
+              aria-hidden
+              className="absolute inset-0 bg-gradient-to-t from-lavoura-night via-lavoura-night/60 to-lavoura-night/30"
+            />
             <DrumRing className="absolute -bottom-48 -left-40 z-[1] h-[28rem] w-[28rem] opacity-50" />
             <div className="relative z-10">
               <h2 className="ttl text-[clamp(32px,6vw,60px)]">
