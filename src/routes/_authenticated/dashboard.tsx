@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, Download, TrendingDown, TrendingUp } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, TrendingDown, TrendingUp, Truck } from "lucide-react";
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -77,6 +77,7 @@ type PedidoDashboard = {
   status: string;
   tipo_servico: TipoServico;
   valor_total: number | null;
+  valor_delivery: number | null;
   distancia_km: number | null;
   cliente_id: string | null;
   cancelamento_teste: boolean;
@@ -135,7 +136,7 @@ function SecaoDashboard() {
       const { data, error } = await supabase
         .from("pedidos_delivery")
         .select(
-          "data_pedido, status, tipo_servico, valor_total, distancia_km, cliente_id, cancelamento_teste, forma_pagamento",
+          "data_pedido, status, tipo_servico, valor_total, valor_delivery, distancia_km, cliente_id, cancelamento_teste, forma_pagamento",
         )
         .gte("data_pedido", inicioJanelaStats.toISOString())
         .order("data_pedido", { ascending: true });
@@ -171,6 +172,12 @@ function SecaoDashboard() {
       return naoCancelados
         .filter((p) => p.data_pedido >= inicio.toISOString() && p.data_pedido <= fim.toISOString())
         .reduce((soma, p) => soma + (p.valor_total ?? 0), 0);
+    }
+    // Soma só a taxa de delivery (valor_delivery) dos pedidos não cancelados.
+    function somaTaxaDelivery(inicio: Date, fim: Date): number {
+      return naoCancelados
+        .filter((p) => p.data_pedido >= inicio.toISOString() && p.data_pedido <= fim.toISOString())
+        .reduce((soma, p) => soma + (p.valor_delivery ?? 0), 0);
     }
     function contaPedidos(inicio: Date, fim: Date): number {
       return naoCancelados.filter(
@@ -227,6 +234,13 @@ function SecaoDashboard() {
 
     const vendasMes = somaVendas(inicioMes, fimHoje);
     const vendasMesAnterior = somaVendas(inicioMesAnterior, fimMesAnteriorComparavel);
+
+    const taxaHoje = somaTaxaDelivery(inicioHoje, fimHoje);
+    const taxaOntem = somaTaxaDelivery(inicioOntem, fimOntem);
+    const taxaSemana = somaTaxaDelivery(inicioSemana, fimHoje);
+    const taxaSemanaAnterior = somaTaxaDelivery(inicioSemanaAnterior, fimSemanaAnteriorComparavel);
+    const taxaMes = somaTaxaDelivery(inicioMes, fimHoje);
+    const taxaMesAnterior = somaTaxaDelivery(inicioMesAnterior, fimMesAnteriorComparavel);
 
     const pedidosMes = contaPedidos(inicioMes, fimHoje);
     const pedidosMesAnterior = contaPedidos(inicioMesAnterior, fimMesAnteriorComparavel);
@@ -285,6 +299,11 @@ function SecaoDashboard() {
       clientesRecorrentes: {
         valor: clientesRecorrentesMes,
         variacao: variacaoPercentual(clientesRecorrentesMes, clientesRecorrentesMesAnterior),
+      },
+      taxaDelivery: {
+        hoje: { valor: taxaHoje, variacao: variacaoPercentual(taxaHoje, taxaOntem) },
+        semana: { valor: taxaSemana, variacao: variacaoPercentual(taxaSemana, taxaSemanaAnterior) },
+        mes: { valor: taxaMes, variacao: variacaoPercentual(taxaMes, taxaMesAnterior) },
       },
       kmEsteMes,
       taxaCancelamentoEsteMes,
@@ -393,6 +412,36 @@ function SecaoDashboard() {
               variacao={metricas.clientesRecorrentes.variacao}
             />
           </div>
+
+          <section className="space-y-3">
+            <h2 className="flex items-center gap-2 text-base font-black tracking-wide uppercase">
+              <Truck className="size-5 text-lavoura-terracotta" />
+              Taxa de delivery arrecadada
+            </h2>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              <StatTile
+                rotulo="Taxa de delivery hoje"
+                numero={metricas.taxaDelivery.hoje.valor}
+                formatar={formatarMoeda}
+                indice={0}
+                variacao={metricas.taxaDelivery.hoje.variacao}
+              />
+              <StatTile
+                rotulo="Taxa de delivery na semana"
+                numero={metricas.taxaDelivery.semana.valor}
+                formatar={formatarMoeda}
+                indice={1}
+                variacao={metricas.taxaDelivery.semana.variacao}
+              />
+              <StatTile
+                rotulo="Taxa de delivery no mês"
+                numero={metricas.taxaDelivery.mes.valor}
+                formatar={formatarMoeda}
+                indice={2}
+                variacao={metricas.taxaDelivery.mes.variacao}
+              />
+            </div>
+          </section>
 
           <section className="grid grid-cols-2 gap-3 sm:grid-cols-5">
             {(Object.keys(FORMA_PAGAMENTO_LABEL) as FormaPagamento[]).map((f) => (
