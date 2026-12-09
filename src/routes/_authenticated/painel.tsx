@@ -426,7 +426,7 @@ function PainelPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="grain hero-bg sticky top-0 z-20 overflow-hidden px-4 py-4 text-primary-foreground shadow-[0_10px_30px_hsl(152_28%_12%/0.25)]">
+      <header className="grain hero-bg sticky top-0 z-20 overflow-hidden px-4 py-4 text-primary-foreground shadow-[0_10px_30px_rgb(26_36_32/0.25)]">
         <div aria-hidden className="hero-pattern absolute inset-0" />
         <div
           aria-hidden
@@ -446,7 +446,7 @@ function PainelPage() {
                 className="enter-up h-6 w-auto"
               />
             </div>
-            <h1 className="mt-1.5 truncate text-xl leading-tight sm:text-3xl">
+            <h1 className="ttl mt-2 truncate text-xl leading-tight sm:text-3xl">
               <MaskWords
                 key={unidade ? unidade.nome : "painel"}
                 texto={unidade ? `${unidade.nome} · ${unidade.cidade}` : "Painel de pedidos"}
@@ -638,7 +638,7 @@ function PainelPage() {
               style={{ animationDelay: `${0.15 + indiceColuna * 0.06}s` }}
             >
               <div className="mb-3 flex items-center justify-between px-1.5 pt-1">
-                <h2 className="flex items-center gap-2 text-lg">
+                <h2 className="flex items-center gap-2 text-base font-black uppercase tracking-wide">
                   <span
                     className={`size-2.5 rounded-full ${
                       coluna === "cancelado"
@@ -1760,7 +1760,7 @@ function Card({
       />
       <button onClick={onAbrir} className="w-full text-left">
         <div className="flex items-start justify-between gap-2">
-          <p className="flex items-center gap-1.5 font-semibold transition-colors group-hover:text-lavoura-terracotta">
+          <p className="flex items-center gap-1.5 font-extrabold transition-colors group-hover:text-lavoura-terracotta">
             {pedido.nome_completo}
             {pedido.origem === "manual" ? (
               <Badge variant="outline" className="text-[10px] font-normal">

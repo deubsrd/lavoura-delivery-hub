@@ -2,10 +2,8 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { useServerFn } from "@tanstack/react-start";
 
 import { supabase } from "@/integrations/supabase/client";
-import { validarCodigoConvite } from "@/lib/atendentes.functions";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -37,12 +35,10 @@ export const Route = createFileRoute("/auth")({
 
 function AuthPage() {
   const navigate = useNavigate();
-  const validarConvite = useServerFn(validarCodigoConvite);
   const [modo, setModo] = useState<"entrar" | "cadastrar">("entrar");
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
-  const [codigoConvite, setCodigoConvite] = useState("");
   const [carregando, setCarregando] = useState(false);
   const [carregandoGoogle, setCarregandoGoogle] = useState(false);
   const [avisoEmail, setAvisoEmail] = useState(false);
@@ -73,34 +69,14 @@ function AuthPage() {
       return;
     }
 
-    const codigo = codigoConvite.trim();
-    if (!codigo) {
-      setCarregando(false);
-      toast.error("Informe o código de convite da sua unidade.");
-      return;
-    }
-
-    try {
-      const valido = await validarConvite({ data: { codigo } });
-      if (!valido) {
-        setCarregando(false);
-        toast.error(
-          "Código de convite inválido. Confira o código com o responsável da sua unidade.",
-        );
-        return;
-      }
-    } catch {
-      setCarregando(false);
-      toast.error("Não foi possível validar o código de convite agora.");
-      return;
-    }
-
+    // Sem código de convite: a conta é criada e, ao entrar, a pessoa
+    // solicita o acesso, que precisa ser aprovado pelo administrador da rede.
     const { data, error } = await supabase.auth.signUp({
       email,
       password: senha,
       options: {
         emailRedirectTo: window.location.origin + "/painel",
-        data: { nome, codigo_convite: codigo },
+        data: { nome },
       },
     });
     setCarregando(false);
@@ -134,7 +110,7 @@ function AuthPage() {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: window.location.origin,
+        redirectTo: window.location.origin + "/painel",
         queryParams: { prompt: "select_account" },
       },
     });
@@ -249,19 +225,10 @@ function AuthPage() {
                   <Label>Seu nome</Label>
                   <Input value={nome} onChange={(e) => setNome(e.target.value)} required />
                 </div>
-                <div className="space-y-1.5">
-                  <Label>Código de convite</Label>
-                  <Input
-                    value={codigoConvite}
-                    onChange={(e) => setCodigoConvite(e.target.value.toUpperCase())}
-                    placeholder="Recebido da sua unidade"
-                    autoCapitalize="characters"
-                    required
-                  />
-                  <p className="text-xs text-muted-foreground">
-                    Peça o código à responsável da sua unidade Lavoura.
-                  </p>
-                </div>
+                <p className="rounded-xl bg-secondary px-3 py-2.5 text-xs text-muted-foreground">
+                  Depois de criar a conta, você escolhe sua unidade e o acesso é liberado pelo
+                  administrador da rede Lavoura.
+                </p>
               </div>
             ) : null}
 
@@ -305,35 +272,33 @@ function AuthPage() {
               className="h-12 w-full text-[15px]"
             >
               {carregando ? <Loader2 className="size-4 animate-spin" /> : null}
-              {modo === "entrar" ? "Entrar" : "Criar acesso"}
+              {modo === "entrar" ? "Entrar" : "Solicitar acesso"}
             </Button>
           </form>
 
-          {modo === "entrar" ? (
-            <div className="mt-5">
-              <div className="flex items-center gap-3" aria-hidden="true">
-                <span className="h-px flex-1 bg-border" />
-                <span className="text-xs text-muted-foreground">ou</span>
-                <span className="h-px flex-1 bg-border" />
-              </div>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={carregandoGoogle || carregando}
-                onClick={entrarComGoogle}
-                className="mt-5 h-11 w-full"
-              >
-                {carregandoGoogle ? (
-                  <Loader2 className="size-4 animate-spin" />
-                ) : (
-                  <span className="grid size-5 place-items-center rounded-full border border-border text-xs font-bold text-lavoura-terracotta">
-                    G
-                  </span>
-                )}
-                Entrar com Google
-              </Button>
+          <div className="mt-5">
+            <div className="flex items-center gap-3" aria-hidden="true">
+              <span className="h-px flex-1 bg-border" />
+              <span className="text-xs text-muted-foreground">ou</span>
+              <span className="h-px flex-1 bg-border" />
             </div>
-          ) : null}
+            <Button
+              type="button"
+              variant="outline"
+              disabled={carregandoGoogle || carregando}
+              onClick={entrarComGoogle}
+              className="mt-5 h-11 w-full"
+            >
+              {carregandoGoogle ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : (
+                <span className="grid size-5 place-items-center rounded-full border border-border text-xs font-bold text-lavoura-terracotta">
+                  G
+                </span>
+              )}
+              {modo === "entrar" ? "Entrar com Google" : "Solicitar acesso com Google"}
+            </Button>
+          </div>
         </>
       )}
 

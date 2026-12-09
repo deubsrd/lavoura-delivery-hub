@@ -88,8 +88,10 @@ function Aviso({ titulo, texto }: { titulo: string; texto: string }) {
           alt="Lavoura Lavanderia Autosserviço"
           className="enter-up mx-auto h-10 w-auto"
         />
-        <h1 className="mt-8 text-3xl sm:text-4xl">
-          <MaskWords texto={titulo} atraso={0.15} />
+        <h1 className="ttl mt-8 text-[clamp(30px,8vw,44px)]">
+          <span className="tarja">
+            <MaskWords texto={titulo} atraso={0.15} />
+          </span>
         </h1>
         <p
           className="enter-up mt-3 text-sm text-primary-foreground/70"
@@ -99,7 +101,7 @@ function Aviso({ titulo, texto }: { titulo: string; texto: string }) {
         </p>
         <Link
           to="/"
-          className="btn-lavoura enter-up mt-8 rounded-full px-6 py-3 text-sm"
+          className="btn-lavoura enter-up mt-8 px-6 py-3 text-sm"
           style={{ animationDelay: "0.55s" }}
         >
           Voltar ao início
@@ -586,11 +588,14 @@ function PedidoChatPage() {
           <FundoLavoura bolhas={20} />
           <div className="relative z-10 mx-auto max-w-lg">
             <CheckAnimado className="enter-scale mx-auto size-20" />
-            <h1 className="mt-6 text-4xl sm:text-5xl">
-              <MaskWords texto="Pedido" atraso={0.35} />{" "}
+            <h1 className="ttl mt-6 text-[clamp(40px,11vw,64px)]">
+              <span className="tarja">
+                <MaskWords texto="Pedido" atraso={0.35} />
+              </span>
+              <br />
               <span className="mask-word">
-                <span style={{ animationDelay: "0.45s" }}>
-                  <span className="text-gradient-warm italic">recebido!</span>
+                <span style={{ animationDelay: "0.5s" }}>
+                  <span className="imp">recebido!</span>
                 </span>
               </span>
             </h1>
@@ -606,7 +611,7 @@ function PedidoChatPage() {
 
         <div className="relative z-10 mx-auto -mt-6 max-w-lg px-5 pb-14 text-center">
           <Reveal className="card-elevated space-y-3 p-5 text-left text-sm">
-            <p className="flex items-center gap-2 pb-1 font-display text-lg font-semibold">
+            <p className="flex items-center gap-2 pb-1 text-lg font-black uppercase">
               <Sparkles className="size-4 text-lavoura-terracotta" /> Resumo do pedido
             </p>
             <LinhaResumo rotulo="Nome" valor={nome || clienteEncontrado?.nome_completo || ""} />
@@ -642,14 +647,14 @@ function PedidoChatPage() {
             ))}
             <div className="mt-3 flex items-baseline justify-between border-t border-dashed pt-3">
               <span className="font-medium">Total estimado</span>
-              <span className="font-display text-2xl font-bold text-lavoura-terracotta">
+              <span className="text-2xl font-black text-lavoura-terracotta">
                 {formatarMoeda(confirmado.valor_total)}
               </span>
             </div>
           </Reveal>
 
           <Reveal atraso={0.2}>
-            <Link to="/" className="btn-lavoura mt-8 rounded-full px-6 py-3 text-sm">
+            <Link to="/" className="btn-lavoura mt-8 px-6 py-3 text-sm">
               <Home className="size-4" /> Voltar ao início
             </Link>
           </Reveal>
@@ -659,8 +664,8 @@ function PedidoChatPage() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col bg-background bg-[radial-gradient(circle_at_15%_20%,hsl(16_65%_48%/0.05),transparent_40%),radial-gradient(circle_at_85%_70%,hsl(38_70%_55%/0.06),transparent_40%)]">
-      <header className="grain hero-bg sticky top-0 z-20 overflow-hidden px-5 py-4 text-primary-foreground shadow-[0_8px_30px_hsl(152_28%_12%/0.25)]">
+    <main className="flex min-h-screen flex-col bg-background bg-[radial-gradient(circle_at_15%_20%,rgb(225_124_76/0.05),transparent_40%),radial-gradient(circle_at_85%_70%,rgb(92_181_230/0.07),transparent_40%)]">
+      <header className="grain hero-bg sticky top-0 z-20 overflow-hidden px-5 py-4 text-primary-foreground shadow-[0_8px_30px_rgb(26_36_32/0.25)]">
         <div className="hero-pattern absolute inset-0" aria-hidden />
         <Bubbles quantidade={7} />
         <div className="relative z-10 mx-auto flex max-w-lg items-center justify-between gap-3">
@@ -779,7 +784,7 @@ function PedidoChatPage() {
                 ))}
                 <div className="mt-2 flex items-baseline justify-between border-t border-dashed pt-2.5">
                   <span className="font-medium">Total estimado</span>
-                  <span className="font-display text-xl font-bold text-lavoura-terracotta">
+                  <span className="text-xl font-black text-lavoura-terracotta">
                     {formatarMoeda(resumo.valorTotal)}
                   </span>
                 </div>
@@ -923,7 +928,7 @@ function Bolha({ autor, children }: { autor: "bot" | "usuario"; children: ReactN
       {doUsuario ? null : (
         <span
           aria-hidden
-          className="organic-blob grid size-8 shrink-0 place-items-center bg-lavoura-forest font-display text-sm font-bold text-lavoura-cream"
+          className="grid size-8 shrink-0 place-items-center rounded-full border-2 border-white bg-lavoura-forest text-sm font-black text-lavoura-cream shadow-[0_3px_0_rgba(0,0,0,0.25)]"
         >
           L
         </span>
@@ -931,7 +936,7 @@ function Bolha({ autor, children }: { autor: "bot" | "usuario"; children: ReactN
       <div
         className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm/relaxed ${
           doUsuario
-            ? "rounded-br-md bg-gradient-to-br from-lavoura-terracotta to-[hsl(20_70%_52%)] text-lavoura-cream shadow-[0_4px_14px_hsl(16_65%_48%/0.3)]"
+            ? "rounded-br-md bg-gradient-to-br from-lavoura-terracotta to-[#f0a070] text-lavoura-cream shadow-[0_4px_14px_rgb(225_124_76/0.3)]"
             : "rounded-bl-md border border-border/60 bg-card text-card-foreground shadow-card"
         }`}
       >
@@ -954,7 +959,7 @@ function BotaoResposta({ onClick, children }: { onClick: () => void; children: R
     <button
       type="button"
       onClick={onClick}
-      className="rounded-full border-[1.5px] border-lavoura-terracotta/60 bg-card px-4 py-2 text-sm font-medium text-foreground shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-lavoura-terracotta hover:bg-lavoura-terracotta hover:text-lavoura-cream hover:shadow-[0_6px_18px_hsl(16_65%_48%/0.3)] active:scale-95"
+      className="rounded-full border-[1.5px] border-lavoura-terracotta/60 bg-card px-4 py-2 text-sm font-medium text-foreground shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-lavoura-terracotta hover:bg-lavoura-terracotta hover:text-lavoura-cream hover:shadow-[0_6px_18px_rgb(225_124_76/0.3)] active:scale-95"
     >
       {children}
     </button>
@@ -1020,7 +1025,7 @@ function SeletorHorarioColeta({
             onClick={() => onSelecionarDia(dia.data)}
             className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition-all duration-300 ${
               dia.data === diaAtual.data
-                ? "border-lavoura-terracotta bg-lavoura-terracotta text-lavoura-cream shadow-[0_4px_12px_hsl(16_65%_48%/0.3)]"
+                ? "border-lavoura-terracotta bg-lavoura-terracotta text-lavoura-cream shadow-[0_4px_12px_rgb(225_124_76/0.3)]"
                 : "bg-card hover:border-lavoura-terracotta/50 hover:bg-secondary"
             }`}
           >
@@ -1036,7 +1041,7 @@ function SeletorHorarioColeta({
             onClick={() => onSelecionarHorario(slot.inicioIso)}
             className={`rounded-xl border py-2 text-sm transition-all duration-300 ${
               slot.inicioIso === horarioSelecionado
-                ? "scale-105 border-lavoura-terracotta bg-lavoura-terracotta font-medium text-lavoura-cream shadow-[0_4px_12px_hsl(16_65%_48%/0.3)]"
+                ? "scale-105 border-lavoura-terracotta bg-lavoura-terracotta font-medium text-lavoura-cream shadow-[0_4px_12px_rgb(225_124_76/0.3)]"
                 : "bg-card hover:-translate-y-0.5 hover:border-lavoura-terracotta/50"
             }`}
           >

@@ -10,7 +10,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground shadow-[0_2px_8px_hsl(152_28%_18%/0.25)] hover:-translate-y-0.5 hover:bg-primary/95 hover:shadow-[0_6px_20px_hsl(152_28%_18%/0.3)]",
+          "bg-primary text-primary-foreground shadow-[0_2px_8px_rgb(57_79_62/0.25)] hover:-translate-y-0.5 hover:bg-primary/95 hover:shadow-[0_6px_20px_rgb(57_79_62/0.3)]",
         destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
         outline:
           "border border-input bg-card shadow-sm hover:-translate-y-0.5 hover:border-lavoura-terracotta/40 hover:bg-secondary hover:text-secondary-foreground",
@@ -18,7 +18,7 @@ const buttonVariants = cva(
         ghost: "hover:bg-secondary hover:text-secondary-foreground",
         link: "text-primary underline-offset-4 hover:underline",
         /** Botão principal terracota do site da franquia (brilho + elevação) */
-        lavoura: "btn-lavoura",
+        lavoura: "btn-lavoura rounded-full font-black",
       },
       size: {
         default: "h-9 px-4 py-2",

@@ -231,7 +231,7 @@ function SecaoClientes() {
       <div className="grid grid-cols-2 gap-3 sm:max-w-xs">
         <div className="card-elevated border border-border/60 p-4">
           <p className="text-xs text-muted-foreground">Total de clientes</p>
-          <p className="mt-1 font-display text-3xl font-bold">{total}</p>
+          <p className="mt-1 text-3xl font-black">{total}</p>
         </div>
       </div>
 

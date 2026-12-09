@@ -5,10 +5,36 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Identidade visual Lavoura — mesma linguagem do site da franquia
- * (lavanderialavoura.com.br): verde-floresta, terracota, dourado e creme,
- * Fraunces nos títulos e Outfit no corpo, com bastante motion.
+ * Identidade visual Lavoura — mesma da landing da franquia
+ * (lavanderialavoura.com.br): Nunito 600–900 (arquivos em /public/fonts,
+ * os mesmos do site), verde #394f3e, noite #1a2420, laranja #e17c4c,
+ * azul #5cb5e6 e branco #fdfdfd; títulos em caixa alta peso 900 com
+ * "tarja" verde e palavra de impacto laranja contornada de branco.
  */
+@font-face {
+  font-family: "Nunito Lavoura";
+  font-weight: 600;
+  font-display: swap;
+  src: url(/fonts/nunito-600.woff2) format("woff2");
+}
+@font-face {
+  font-family: "Nunito Lavoura";
+  font-weight: 700;
+  font-display: swap;
+  src: url(/fonts/nunito-700.woff2) format("woff2");
+}
+@font-face {
+  font-family: "Nunito Lavoura";
+  font-weight: 800;
+  font-display: swap;
+  src: url(/fonts/nunito-800.woff2) format("woff2");
+}
+@font-face {
+  font-family: "Nunito Lavoura";
+  font-weight: 900;
+  font-display: swap;
+  src: url(/fonts/nunito-900.woff2) format("woff2");
+}
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -16,9 +42,9 @@
   --radius-xl: calc(var(--radius) + 4px);
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 14px);
-  --font-display: "Fraunces", "Georgia", serif;
-  --font-serif-display: "Fraunces", "Georgia", serif;
-  --font-sans: "Outfit", system-ui, sans-serif;
+  --font-display: "Nunito Lavoura", ui-rounded, "Segoe UI", system-ui, sans-serif;
+  --font-serif-display: "Nunito Lavoura", ui-rounded, "Segoe UI", system-ui, sans-serif;
+  --font-sans: "Nunito Lavoura", ui-rounded, "Segoe UI", system-ui, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -52,64 +78,65 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  /* Paleta da marca, igual ao site da franquia */
-  --color-lavoura-forest: hsl(152 28% 18%);
-  --color-lavoura-forest-deep: hsl(152 28% 12%);
-  --color-lavoura-night: hsl(150 25% 8%);
-  --color-lavoura-terracotta: hsl(16 65% 48%);
-  --color-lavoura-gold: hsl(38 70% 55%);
-  --color-lavoura-cream: hsl(35 30% 95%);
-  --color-lavoura-sand: hsl(35 25% 88%);
-  --color-lavoura-coffee: hsl(25 35% 25%);
+  /* Paleta da landing da franquia (variáveis --v, --vd, --lj, --az…) */
+  --color-lavoura-forest: #394f3e;
+  --color-lavoura-forest-deep: #253530;
+  --color-lavoura-night: #1a2420;
+  --color-lavoura-moss: #5a7a61;
+  --color-lavoura-terracotta: #e17c4c;
+  --color-lavoura-terracotta-deep: #b85f33;
+  /* "gold" virou o azul da landing: ícones, kickers e detalhes */
+  --color-lavoura-gold: #5cb5e6;
+  --color-lavoura-sky: #5cb5e6;
+  --color-lavoura-cream: #fdfdfd;
+  --color-lavoura-sand: #eef1ed;
+  --color-lavoura-coffee: #1a2420;
 
-  --shadow-card:
-    0 1px 2px hsl(152 28% 18% / 0.04), 0 4px 8px hsl(152 28% 18% / 0.04),
-    0 16px 32px hsl(152 28% 18% / 0.06);
-  --shadow-elevated-lg:
-    0 2px 4px hsl(152 28% 18% / 0.06), 0 8px 16px hsl(152 28% 18% / 0.06),
-    0 24px 48px hsl(152 28% 18% / 0.1);
-  --shadow-glow-terracotta: 0 0 40px hsl(16 65% 48% / 0.25);
+  --shadow-card: 0 1px 2px rgba(26, 36, 32, 0.05), 0 10px 26px rgba(26, 36, 32, 0.08);
+  --shadow-elevated-lg: 0 2px 4px rgba(26, 36, 32, 0.06), 0 20px 40px rgba(26, 36, 32, 0.16);
+  --shadow-glow-terracotta: 0 0 40px rgba(225, 124, 76, 0.3);
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-lavoura: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-lavoura: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-pop: cubic-bezier(0.2, 0.9, 0.3, 1.3);
 }
 
 :root {
-  --radius: 0.75rem;
-  --background: hsl(35 25% 97%);
-  --foreground: hsl(150 20% 15%);
-  --card: hsl(35 20% 99%);
-  --card-foreground: hsl(150 20% 15%);
-  --popover: hsl(35 20% 99%);
-  --popover-foreground: hsl(150 20% 15%);
-  /* Verde-floresta */
-  --primary: hsl(152 28% 18%);
-  --primary-foreground: hsl(35 25% 97%);
-  /* Superfície suave (chips, bolhas do chat, abas) */
-  --secondary: hsl(35 22% 91%);
-  --secondary-foreground: hsl(152 28% 18%);
-  --muted: hsl(35 15% 92%);
-  --muted-foreground: hsl(150 10% 40%);
-  /* Terracota */
-  --accent: hsl(16 65% 48%);
-  --accent-foreground: hsl(35 25% 97%);
-  --brand: hsl(152 28% 18%);
-  --brand-foreground: hsl(35 25% 97%);
-  --brand-soft: hsl(35 25% 88%);
-  --warning: hsl(16 65% 48%);
-  --destructive: hsl(0 72% 51%);
-  --destructive-foreground: hsl(35 25% 97%);
-  --border: hsl(35 15% 85%);
-  --input: hsl(35 15% 85%);
-  --ring: hsl(16 65% 48%);
-  --sidebar: hsl(152 28% 14%);
-  --sidebar-foreground: hsl(35 25% 95%);
-  --sidebar-primary: hsl(16 65% 48%);
-  --sidebar-primary-foreground: hsl(35 25% 97%);
-  --sidebar-accent: hsl(152 22% 22%);
-  --sidebar-accent-foreground: hsl(35 25% 97%);
-  --sidebar-border: hsl(152 18% 24%);
-  --sidebar-ring: hsl(16 65% 48%);
+  --radius: 0.875rem;
+  --background: #fdfdfd;
+  --foreground: #1a2420;
+  --card: #ffffff;
+  --card-foreground: #1a2420;
+  --popover: #ffffff;
+  --popover-foreground: #1a2420;
+  /* Verde da marca */
+  --primary: #394f3e;
+  --primary-foreground: #fdfdfd;
+  /* Superfície suave (chips, abas, fundos de coluna) */
+  --secondary: #eef1ed;
+  --secondary-foreground: #1a2420;
+  --muted: #eef1ed;
+  --muted-foreground: #5d6b63;
+  /* Laranja */
+  --accent: #e17c4c;
+  --accent-foreground: #ffffff;
+  --brand: #394f3e;
+  --brand-foreground: #fdfdfd;
+  --brand-soft: #eef1ed;
+  --warning: #e17c4c;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --border: #e2e5e1;
+  --input: #e2e5e1;
+  --ring: #e17c4c;
+  --sidebar: #1a2420;
+  --sidebar-foreground: #fdfdfd;
+  --sidebar-primary: #e17c4c;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #253530;
+  --sidebar-accent-foreground: #fdfdfd;
+  --sidebar-border: rgba(253, 253, 253, 0.12);
+  --sidebar-ring: #e17c4c;
 }
 
 .dark {
@@ -147,29 +174,82 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
-    letter-spacing: -0.01em;
+    font-weight: 600;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
+  }
+
+  input,
+  button,
+  select,
+  textarea {
+    font-family: inherit;
   }
 
   h1,
   h2,
   h3 {
     font-family: var(--font-display);
-    font-optical-sizing: auto;
-    font-weight: 700;
-    letter-spacing: -0.02em;
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+  }
+
+  label {
+    font-weight: 800;
   }
 
   ::selection {
-    background: hsl(16 65% 48% / 0.25);
+    background: rgba(225, 124, 76, 0.25);
   }
 }
 
 @layer components {
-  /* Cartão com sombra em camadas do site */
+  /* ── Títulos no padrão da landing ─────────────────────── */
+  .ttl {
+    font-weight: 900;
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+  }
+  /* Faixa verde com borda branca e sombra "carimbada" */
+  .tarja {
+    display: inline-block;
+    color: #fdfdfd;
+    background: #394f3e;
+    padding: 0.16em 0.34em 0.1em;
+    border-radius: 0.3em;
+    margin: 0 0 0.08em;
+    border: 3px solid #fdfdfd;
+    box-shadow: 0 6px 0 rgba(0, 0, 0, 0.3);
+  }
+  /* Palavra de impacto laranja com contorno branco */
+  .imp {
+    display: inline-block;
+    color: #e17c4c;
+    -webkit-text-stroke: 0.2em #fdfdfd;
+    paint-order: stroke fill;
+    margin-top: 0.05em;
+    padding: 0 0.06em;
+    text-shadow: 0 0.08em 0 rgba(0, 0, 0, 0.35);
+  }
+  .tilt {
+    transform: rotate(-2.5deg);
+    transform-origin: left center;
+  }
+  /* Rótulo azul em caixa alta acima dos títulos */
+  .kicker {
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #5cb5e6;
+  }
+
+  /* Cartão claro com sombra suave */
   .card-elevated {
     background: var(--color-card);
-    border-radius: 1rem;
+    border-radius: 1.375rem;
     box-shadow: var(--shadow-card);
     transition:
       box-shadow 0.5s var(--ease-lavoura),
@@ -182,32 +262,29 @@
 
   .card-glass {
     backdrop-filter: blur(24px);
-    background: hsl(35 20% 99% / 0.75);
-    border: 1px solid hsl(35 15% 85% / 0.5);
-    border-radius: 1rem;
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid rgba(226, 229, 225, 0.6);
+    border-radius: 1.375rem;
   }
 
   .card-dark-glass {
-    backdrop-filter: blur(24px);
-    background: hsl(152 28% 18% / 0.85);
-    border: 1px solid hsl(35 25% 97% / 0.1);
-    border-radius: 1rem;
+    backdrop-filter: blur(16px);
+    background: rgba(26, 36, 32, 0.8);
+    border: 1.5px solid rgba(253, 253, 253, 0.16);
+    border-radius: 1.125rem;
   }
 
-  /* Fundo do hero do site: verde-floresta caindo para a noite */
+  /* Fundo escuro da landing (verde-noite com luz no canto) */
   .hero-bg {
-    background: linear-gradient(
-      165deg,
-      hsl(152 28% 18%) 0%,
-      hsl(152 28% 12%) 60%,
-      hsl(150 25% 8%) 100%
-    );
+    background:
+      radial-gradient(ellipse at 20% 30%, rgba(57, 79, 62, 0.55), transparent 60%),
+      radial-gradient(ellipse at 85% 90%, rgba(37, 53, 48, 0.9), transparent 55%), #1a2420;
   }
 
   .hero-pattern {
     background-image:
-      radial-gradient(circle at 20% 80%, hsl(16 65% 48% / 0.12) 0%, transparent 50%),
-      radial-gradient(circle at 80% 20%, hsl(38 70% 55% / 0.08) 0%, transparent 40%);
+      radial-gradient(circle at 18% 85%, rgba(225, 124, 76, 0.14) 0%, transparent 45%),
+      radial-gradient(circle at 82% 15%, rgba(92, 181, 230, 0.12) 0%, transparent 40%);
   }
 
   /* Textura de grão por cima das áreas escuras */
@@ -219,26 +296,18 @@
     position: absolute;
     inset: 0;
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    opacity: 0.04;
+    opacity: 0.035;
     pointer-events: none;
     z-index: 1;
   }
 
+  /* Destaque em laranja sólido (a landing não usa degradê em texto) */
   .text-gradient-warm {
-    background: linear-gradient(
-      90deg,
-      hsl(16 65% 48%) 0%,
-      hsl(38 70% 55%) 50%,
-      hsl(16 65% 48%) 100%
-    );
-    background-size: 200% 100%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    animation: gradient-pan 5s linear infinite;
+    color: #e17c4c;
   }
 
-  /* Botão principal terracota com brilho que atravessa */
+  /* Botão principal da landing: laranja, caixa alta, borda branca e
+     degrau 3D embaixo, com brilho passando */
   .btn-lavoura {
     position: relative;
     overflow: hidden;
@@ -247,70 +316,108 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    font-weight: 600;
-    color: hsl(35 25% 97%);
-    background: hsl(16 65% 48%);
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: #fff;
+    background: #e17c4c;
+    border: 3px solid #fdfdfd;
+    border-radius: 999px;
     box-shadow:
-      0 2px 8px hsl(16 65% 48% / 0.3),
-      inset 0 1px 0 hsl(35 25% 97% / 0.15);
+      0 5px 0 #b85f33,
+      0 10px 22px rgba(0, 0, 0, 0.2);
     transition:
-      transform 0.3s var(--ease-lavoura),
-      box-shadow 0.3s var(--ease-lavoura),
+      transform 0.15s,
+      box-shadow 0.15s,
       opacity 0.2s;
   }
-  .btn-lavoura::before {
+  .btn-lavoura::after {
     content: "";
     position: absolute;
-    inset: 0;
-    left: -100%;
-    width: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
-    transition: left 0.6s ease;
+    top: 0;
+    bottom: 0;
+    width: 60px;
+    left: -80px;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+    animation: sheen 3.2s ease-in-out infinite;
     z-index: -1;
   }
   .btn-lavoura:hover:not(:disabled) {
     transform: translateY(-2px);
-    box-shadow:
-      0 4px 16px hsl(16 65% 48% / 0.4),
-      0 8px 32px hsl(16 65% 48% / 0.2),
-      inset 0 1px 0 hsl(35 25% 97% / 0.15);
-  }
-  .btn-lavoura:hover:not(:disabled)::before {
-    left: 100%;
   }
   .btn-lavoura:active:not(:disabled) {
-    transform: translateY(0) scale(0.98);
+    transform: translateY(4px);
+    box-shadow:
+      0 1px 0 #b85f33,
+      0 4px 10px rgba(0, 0, 0, 0.2);
   }
   .btn-lavoura:disabled {
     opacity: 0.55;
     cursor: not-allowed;
   }
+  /* versão grande (CTAs de página) */
+  .btn-lavoura-lg {
+    padding: 1rem 1.75rem;
+    font-size: 1.05rem;
+    box-shadow:
+      0 8px 0 #b85f33,
+      0 14px 28px rgba(0, 0, 0, 0.28);
+  }
 
-  /* Selo arredondado em areia */
+  /* Botão de "ponte" (link secundário em pílula) */
+  .bridge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 22px;
+    border-radius: 999px;
+    background: rgba(253, 253, 253, 0.08);
+    border: 1.5px solid rgba(253, 253, 253, 0.16);
+    font-size: 15px;
+    font-weight: 900;
+    color: #fdfdfd;
+    transition: background 0.2s;
+  }
+  .bridge:hover {
+    background: rgba(253, 253, 253, 0.14);
+  }
+  .bridge i {
+    font-style: normal;
+    color: #e17c4c;
+    display: inline-block;
+    animation: bob 1.2s ease-in-out infinite;
+  }
+
+  /* Selo claro (fundos claros) */
   .tag-organic {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
     border-radius: 9999px;
-    padding: 0.375rem 0.875rem;
-    font-size: 0.8125rem;
-    font-weight: 500;
-    background: hsl(35 25% 88%);
-    color: hsl(152 28% 18%);
-    border: 1px solid hsl(152 28% 18% / 0.1);
+    padding: 7px 15px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    background: rgba(26, 36, 32, 0.05);
+    color: #1a2420;
+    border: 1.5px solid rgba(26, 36, 32, 0.14);
   }
 
+  /* "Tagline" da landing (fundos escuros) */
   .tag-glass {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
     border-radius: 9999px;
-    padding: 0.375rem 0.875rem;
-    font-size: 0.8125rem;
-    font-weight: 500;
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    backdrop-filter: blur(8px);
+    padding: 7px 15px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(253, 253, 253, 0.86);
+    background: rgba(26, 36, 32, 0.5);
+    border: 1.5px solid rgba(253, 253, 253, 0.16);
   }
 
   .organic-blob {
@@ -324,7 +431,7 @@
   .line-accent {
     height: 3px;
     border-radius: 9999px;
-    background: linear-gradient(90deg, hsl(16 65% 48%) 0%, hsl(38 70% 55%) 50%, transparent 100%);
+    background: linear-gradient(90deg, #e17c4c, #f0b27a);
   }
 
   .link-underline {
@@ -338,7 +445,7 @@
     width: 0;
     height: 2px;
     border-radius: 1px;
-    background: linear-gradient(90deg, hsl(16 65% 48%), hsl(38 70% 55%));
+    background: #e17c4c;
     transition: width 0.3s ease;
   }
   .link-underline:hover::after {
@@ -353,7 +460,7 @@
     background: transparent;
   }
   .scrollbar-thin::-webkit-scrollbar-thumb {
-    background: hsl(152 28% 18% / 0.25);
+    background: rgba(26, 36, 32, 0.25);
     border-radius: 3px;
   }
 
@@ -394,17 +501,15 @@
   }
 
   /* Palavras subindo de dentro de uma máscara */
+  /* Palavras entrando uma a uma, como nos títulos da landing */
   .mask-word {
     display: inline-block;
-    overflow: hidden;
-    vertical-align: bottom;
-    padding-bottom: 0.1em;
-    margin-bottom: -0.1em;
   }
   .mask-word > span {
     display: inline-block;
-    transform: translateY(110%) rotate(4deg);
-    animation: mask-up 0.9s var(--ease-lavoura) forwards;
+    opacity: 0;
+    transform: translateY(0.7em) rotate(3deg);
+    animation: word-in 0.6s var(--ease-pop) forwards;
   }
 
   /* Entrada padrão de página/bloco */
@@ -412,7 +517,7 @@
     animation: enter-up 0.7s var(--ease-lavoura) both;
   }
   .enter-scale {
-    animation: enter-scale 0.6s var(--ease-lavoura) both;
+    animation: enter-scale 0.8s var(--ease-pop) both;
   }
   .enter-left {
     animation: enter-left 0.6s var(--ease-lavoura) both;
@@ -433,12 +538,10 @@
     border-radius: 9999px;
     background: radial-gradient(
       circle at 30% 30%,
-      rgba(255, 255, 255, 0.55),
-      rgba(255, 255, 255, 0.08) 45%,
-      rgba(255, 255, 255, 0.02) 70%
+      rgba(255, 255, 255, 0.28),
+      rgba(92, 181, 230, 0.08) 60%
     );
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    box-shadow: inset -2px -3px 6px rgba(255, 255, 255, 0.08);
+    border: 1.5px solid rgba(92, 181, 230, 0.45);
     animation: bubble-rise var(--dur, 12s) linear infinite;
     animation-delay: var(--delay, 0s);
     opacity: 0;
@@ -505,9 +608,30 @@
   }
 }
 
-@keyframes mask-up {
+@keyframes word-in {
   to {
-    transform: translateY(0) rotate(0);
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes sheen {
+  0%,
+  55% {
+    left: -80px;
+  }
+  100% {
+    left: 120%;
+  }
+}
+
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(-2px);
+  }
+  50% {
+    transform: translateY(5px);
   }
 }
 
@@ -525,7 +649,7 @@
 @keyframes enter-scale {
   from {
     opacity: 0;
-    transform: scale(0.92);
+    transform: scale(0.86);
   }
   to {
     opacity: 1;

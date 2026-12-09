@@ -21,17 +21,19 @@ export function PaginaHeader({
       <div className="min-w-0">
         <div className="flex items-center gap-2">
           <SidebarTrigger className="-ml-1.5 rounded-xl transition hover:bg-secondary" />
-          <h1 className="text-3xl sm:text-4xl">
-            <MaskWords texto={titulo} atraso={0.05} />
+          <h1 className="ttl text-[clamp(26px,4vw,38px)]">
+            <span className="tarja">
+              <MaskWords texto={titulo} atraso={0.05} />
+            </span>
           </h1>
         </div>
         <span
-          className="line-accent enter-left mt-3 ml-8 block w-16"
+          className="line-accent enter-left mt-4 ml-9 block w-16"
           style={{ animationDelay: "0.25s" }}
         />
         {descricao ? (
           <p
-            className="enter-up mt-3 ml-8 max-w-xl text-sm text-muted-foreground"
+            className="enter-up mt-3 ml-9 max-w-xl text-sm text-muted-foreground"
             style={{ animationDelay: "0.3s" }}
           >
             {descricao}

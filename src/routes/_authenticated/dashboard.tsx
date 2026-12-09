@@ -483,7 +483,7 @@ function StatTile({
       <div
         className={`group relative h-full overflow-hidden rounded-2xl p-4 transition-all duration-500 hover:-translate-y-1 ${
           destaque
-            ? "grain hero-bg text-primary-foreground shadow-[0_16px_40px_hsl(152_28%_12%/0.35)]"
+            ? "grain hero-bg text-primary-foreground shadow-[0_16px_40px_rgb(26_36_32/0.35)]"
             : "card-elevated border border-border/60 hover:shadow-[var(--shadow-elevated-lg)]"
         }`}
       >
@@ -505,7 +505,7 @@ function StatTile({
           <Variacao percentual={variacao} />
         </div>
         <p
-          className={`relative z-10 mt-2 font-display text-2xl font-bold tracking-tight xl:text-[1.7rem] ${
+          className={`relative z-10 mt-2 text-2xl font-black tracking-tight xl:text-[1.7rem] ${
             destaque ? "" : "transition-colors group-hover:text-lavoura-terracotta"
           }`}
         >
@@ -534,7 +534,7 @@ function StatTileSimples({
     <Reveal direcao="scale" className="h-full">
       <div className="card-elevated group h-full border border-border/60 p-4 hover:-translate-y-1 hover:shadow-[var(--shadow-elevated-lg)]">
         <p className="text-xs text-muted-foreground">{rotulo}</p>
-        <p className="mt-1 font-display text-2xl font-bold tracking-tight transition-colors group-hover:text-lavoura-terracotta">
+        <p className="mt-1 text-2xl font-black tracking-tight transition-colors group-hover:text-lavoura-terracotta">
           <Contador valor={numero} formatar={formatar} />
         </p>
       </div>

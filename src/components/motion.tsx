@@ -184,9 +184,9 @@ export function DrumRing({ className }: { className?: string | undefined }) {
           cy="200"
           r="170"
           fill="none"
-          stroke="hsl(38 70% 55% / 0.35)"
-          strokeWidth="2"
-          strokeDasharray="2 14"
+          stroke="rgba(225,124,76,0.35)"
+          strokeWidth="3"
+          strokeDasharray="2 16"
           strokeLinecap="round"
         />
         {[0, 1, 2].map((i) => (
@@ -216,7 +216,7 @@ export function DrumRing({ className }: { className?: string | undefined }) {
           cy="200"
           r="120"
           fill="none"
-          stroke="hsl(16 65% 48% / 0.45)"
+          stroke="rgba(225,124,76,0.5)"
           strokeWidth="2"
           strokeDasharray="60 320"
           strokeLinecap="round"
@@ -372,10 +372,10 @@ export function ScrollProgress() {
   return (
     <div
       aria-hidden
-      className="fixed inset-x-0 top-0 z-[60] h-[3px] origin-left"
+      className="fixed inset-x-0 top-0 z-[60] h-1 origin-left"
       style={{
         transform: `scaleX(${progresso})`,
-        background: "linear-gradient(90deg, hsl(16 65% 48%), hsl(38 70% 55%))",
+        background: "linear-gradient(90deg, #e17c4c, #5cb5e6)",
       }}
     />
   );
@@ -392,7 +392,7 @@ export function CheckAnimado({ className }: { className?: string | undefined }) 
           cy="26"
           r="24"
           fill="none"
-          stroke="hsl(16 65% 48%)"
+          stroke="#e17c4c"
           strokeWidth="2.5"
           pathLength={1}
           className="draw-path"
@@ -400,7 +400,7 @@ export function CheckAnimado({ className }: { className?: string | undefined }) 
         <path
           d="M15 27 l7 7 l15 -16"
           fill="none"
-          stroke="hsl(16 65% 48%)"
+          stroke="#e17c4c"
           strokeWidth="3.5"
           strokeLinecap="round"
           strokeLinejoin="round"

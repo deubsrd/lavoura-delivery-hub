@@ -16,6 +16,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as RedefinirSenhaRouteImport } from './routes/redefinir-senha'
 import { Route as SlugPedidoRouteImport } from './routes/$slug.pedido'
 import { Route as AuthenticatedAdminPrecosRouteImport } from './routes/_authenticated/admin-precos'
+import { Route as AuthenticatedAcessosRouteImport } from './routes/_authenticated/acessos'
 import { Route as AuthenticatedClientesRouteImport } from './routes/_authenticated/clientes'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedEstoqueRouteImport } from './routes/_authenticated/estoque'
@@ -60,6 +61,11 @@ const AuthenticatedAdminPrecosRoute =
     path: '/admin-precos',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAcessosRoute = AuthenticatedAcessosRouteImport.update({
+  id: '/acessos',
+  path: '/acessos',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedClientesRoute = AuthenticatedClientesRouteImport.update({
   id: '/clientes',
   path: '/clientes',
@@ -112,6 +118,7 @@ export interface FileRoutesByFullPath {
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/$slug/pedido': typeof SlugPedidoRoute
   '/admin-precos': typeof AuthenticatedAdminPrecosRoute
+  '/acessos': typeof AuthenticatedAcessosRoute
   '/clientes': typeof AuthenticatedClientesRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/estoque': typeof AuthenticatedEstoqueRouteWithChildren
@@ -128,6 +135,7 @@ export interface FileRoutesByTo {
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/$slug/pedido': typeof SlugPedidoRoute
   '/admin-precos': typeof AuthenticatedAdminPrecosRoute
+  '/acessos': typeof AuthenticatedAcessosRoute
   '/clientes': typeof AuthenticatedClientesRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/estoque': typeof AuthenticatedEstoqueRouteWithChildren
@@ -146,6 +154,7 @@ export interface FileRoutesById {
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/$slug/pedido': typeof SlugPedidoRoute
   '/_authenticated/admin-precos': typeof AuthenticatedAdminPrecosRoute
+  '/_authenticated/acessos': typeof AuthenticatedAcessosRoute
   '/_authenticated/clientes': typeof AuthenticatedClientesRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/estoque': typeof AuthenticatedEstoqueRouteWithChildren
@@ -164,6 +173,7 @@ export interface FileRouteTypes {
     | '/redefinir-senha'
     | '/$slug/pedido'
     | '/admin-precos'
+    | '/acessos'
     | '/clientes'
     | '/dashboard'
     | '/estoque'
@@ -180,6 +190,7 @@ export interface FileRouteTypes {
     | '/redefinir-senha'
     | '/$slug/pedido'
     | '/admin-precos'
+    | '/acessos'
     | '/clientes'
     | '/dashboard'
     | '/estoque'
@@ -197,6 +208,7 @@ export interface FileRouteTypes {
     | '/redefinir-senha'
     | '/$slug/pedido'
     | '/_authenticated/admin-precos'
+    | '/_authenticated/acessos'
     | '/_authenticated/clientes'
     | '/_authenticated/dashboard'
     | '/_authenticated/estoque'
@@ -265,6 +277,13 @@ declare module '@tanstack/react-router' {
       path: '/admin-precos'
       fullPath: '/admin-precos'
       preLoaderRoute: typeof AuthenticatedAdminPrecosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/acessos': {
+      id: '/_authenticated/acessos'
+      path: '/acessos'
+      fullPath: '/acessos'
+      preLoaderRoute: typeof AuthenticatedAcessosRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/clientes': {
@@ -339,6 +358,7 @@ const AuthenticatedEstoqueRouteWithChildren =
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminPrecosRoute: typeof AuthenticatedAdminPrecosRoute
+  AuthenticatedAcessosRoute: typeof AuthenticatedAcessosRoute
   AuthenticatedClientesRoute: typeof AuthenticatedClientesRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedEstoqueRoute: typeof AuthenticatedEstoqueRouteWithChildren
@@ -350,6 +370,7 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminPrecosRoute: AuthenticatedAdminPrecosRoute,
+  AuthenticatedAcessosRoute: AuthenticatedAcessosRoute,
   AuthenticatedClientesRoute: AuthenticatedClientesRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedEstoqueRoute: AuthenticatedEstoqueRouteWithChildren,

@@ -40,12 +40,10 @@ function PalavraRotativa({ alinhamento = "" }: { alinhamento?: string }) {
   return (
     <span className={`flex flex-col items-center ${alinhamento}`}>
       {/* Altura fixa: a palavra muda de largura, mas a linha não pode pular. */}
-      <span className="relative block h-[4.6rem] sm:h-[6.4rem]">
+      <span className="relative block h-[1.12em]">
         <span className="mask-word">
           <span key={palavra}>
-            <span className="text-gradient-warm font-display text-6xl leading-[1.15] font-bold italic sm:text-8xl">
-              {palavra}
-            </span>
+            <span className="imp">{palavra}!</span>
           </span>
         </span>
       </span>
@@ -150,26 +148,30 @@ function Index() {
               }`}
             />
 
-            <div className="enter-up mt-8" style={{ animationDelay: "0.12s" }}>
+            <div className="enter-up kicker mt-9" style={{ animationDelay: "0.08s" }}>
+              Lavanderia de autosserviço
+            </div>
+            <div className="enter-up mt-3" style={{ animationDelay: "0.16s" }}>
               <span className="tag-glass">
-                <Clock className="wiggle size-4 text-lavoura-gold" />
+                <Clock className="wiggle size-4 text-lavoura-sky" />
                 Busca e entrega{unidade?.nome ? ` · ${unidade.nome}` : ""}
               </span>
             </div>
 
-            <h1 className="mt-6">
-              <span className="block text-2xl font-medium text-primary-foreground/75 sm:text-3xl">
+            <h1 className="ttl mt-7 text-[clamp(44px,11vw,92px)]">
+              <span className="tarja">
                 <MaskWords texto="Sua roupa" atraso={0.3} />
               </span>
               <PalavraRotativa alinhamento={temMidia ? "md:items-start" : ""} />
             </h1>
 
             <p
-              className="enter-up mt-6 text-base/relaxed text-primary-foreground/80 sm:text-lg"
+              className="enter-up mx-auto mt-6 max-w-xl text-[clamp(17px,1.7vw,21px)] text-primary-foreground/85"
               style={{ animationDelay: "0.55s" }}
             >
-              Faça seu pedido em menos de um minuto pelo celular. A gente busca, lava, dobra e
-              devolve na sua porta.
+              Faça seu pedido em{" "}
+              <b className="font-black text-primary-foreground">menos de um minuto</b> pelo celular.
+              A gente busca, lava, dobra e devolve na sua porta.
             </p>
 
             <div
@@ -182,18 +184,15 @@ function Index() {
                 <Link
                   to="/$slug/pedido"
                   params={{ slug: SLUG_UNIDADE_HOME }}
-                  className="btn-lavoura group rounded-full px-7 py-3.5 text-base"
+                  className="btn-lavoura btn-lavoura-lg group"
                 >
                   <Truck className="size-5 transition-transform duration-300 group-hover:translate-x-0.5" />
                   Pedir delivery
                   <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
                 </Link>
               </Magnetico>
-              <a
-                href="#como-funciona"
-                className="link-underline text-sm font-medium text-primary-foreground/80 transition hover:text-primary-foreground"
-              >
-                Como funciona
+              <a href="#como-funciona" className="bridge">
+                Como funciona <i>↓</i>
               </a>
             </div>
           </div>
@@ -243,7 +242,7 @@ function Index() {
       <Marquee duracao={28} className="border-b border-border/60 py-5">
         {["Lavada", "Seca", "Dobrada", "Cheirosa", "Na sua porta", "Busca e entrega"].map((p) => (
           <span key={p} className="flex items-center gap-6 pr-6">
-            <span className="font-display text-2xl font-semibold text-lavoura-forest italic sm:text-3xl">
+            <span className="text-2xl font-black tracking-tight text-lavoura-night uppercase sm:text-3xl">
               {p}
             </span>
             <span className="size-2 rounded-full bg-lavoura-terracotta" />
@@ -263,13 +262,13 @@ function Index() {
 
         <div className="relative text-center">
           <Reveal>
-            <span className="tag-organic">
-              <Sparkles className="size-3.5 text-lavoura-terracotta" /> Simples assim
+            <span className="kicker" style={{ color: "#2f86b8" }}>
+              Simples assim
             </span>
           </Reveal>
           <Reveal atraso={0.08}>
-            <h2 className="mt-5 text-4xl text-balance sm:text-5xl">
-              Como <span className="text-gradient-warm">funciona</span>
+            <h2 className="ttl mt-4 text-[clamp(34px,6.2vw,64px)]">
+              <span className="tarja">Como</span> <span className="imp">funciona!</span>
             </h2>
           </Reveal>
           <Reveal atraso={0.16}>
@@ -283,13 +282,13 @@ function Index() {
           {PASSOS.map((item, i) => (
             <Reveal as="li" key={item.titulo} atraso={i * 0.12} direcao="up">
               <article className="card-elevated card-elevated-hover group relative h-full overflow-hidden p-7">
-                <span className="absolute -top-4 -right-2 font-display text-[7rem] leading-none font-bold text-lavoura-sand/70 transition-colors duration-500 group-hover:text-lavoura-terracotta/15">
+                <span className="absolute -top-3 right-1 text-[6.5rem] leading-none font-black text-lavoura-sand transition-colors duration-500 group-hover:text-lavoura-terracotta/15">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <span className="organic-blob relative grid size-14 place-items-center bg-lavoura-sand transition-transform duration-500 group-hover:rotate-6 group-hover:scale-110">
                   <item.icon className="size-6 text-lavoura-terracotta" />
                 </span>
-                <h3 className="relative mt-6 text-2xl">{item.titulo}</h3>
+                <h3 className="relative mt-6 text-2xl uppercase">{item.titulo}</h3>
                 <p className="relative mt-2 text-sm/relaxed text-muted-foreground">{item.texto}</p>
               </article>
             </Reveal>
@@ -304,8 +303,10 @@ function Index() {
             <FundoLavoura bolhas={10} tambor={false} />
             <DrumRing className="absolute -bottom-48 -left-40 z-[1] h-[28rem] w-[28rem] opacity-50" />
             <div className="relative z-10">
-              <h2 className="text-3xl text-balance sm:text-5xl">
-                Hoje é dia de <span className="text-gradient-warm italic">não lavar roupa</span>
+              <h2 className="ttl text-[clamp(32px,6vw,60px)]">
+                <span className="tarja">Hoje é dia de</span>
+                <br />
+                <span className="imp">não lavar roupa!</span>
               </h2>
               <p className="mx-auto mt-4 max-w-md text-primary-foreground/75">
                 Peça agora e acompanhe o prazo de retorno direto na confirmação.
@@ -314,7 +315,7 @@ function Index() {
                 <Link
                   to="/$slug/pedido"
                   params={{ slug: SLUG_UNIDADE_HOME }}
-                  className="btn-lavoura group rounded-full px-7 py-3.5 text-base"
+                  className="btn-lavoura btn-lavoura-lg group"
                 >
                   <Truck className="size-5" /> Fazer meu pedido
                   <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />

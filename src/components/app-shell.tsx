@@ -1,9 +1,20 @@
 import { Outlet, Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
-import { KanbanSquare, LayoutDashboard, LogOut, Package, Settings2, Users } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import {
+  KanbanSquare,
+  LayoutDashboard,
+  LogOut,
+  Package,
+  Settings2,
+  ShieldCheck,
+  Users,
+} from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { Bubbles, DrumRing } from "@/components/motion";
+import { SolicitarAcesso } from "@/components/solicitar-acesso";
+import { contarSolicitacoesPendentes, meuAcesso } from "@/lib/acessos.functions";
 import { useAtendenteAdmin } from "@/hooks/use-atendente-admin";
 import {
   Sidebar,
@@ -25,7 +36,7 @@ import {
 
 /** Item ativo do menu: barrinha terracota à esquerda + fundo translúcido. */
 const ITEM_MENU =
-  "relative h-10 rounded-xl transition-all duration-300 hover:translate-x-0.5 before:absolute before:top-1/2 before:left-0 before:h-5 before:w-1 before:-translate-y-1/2 before:rounded-r-full before:bg-lavoura-terracotta before:opacity-0 before:transition-opacity data-[active=true]:bg-white/10 data-[active=true]:before:opacity-100 [&>svg]:text-lavoura-gold/80 data-[active=true]:[&>svg]:text-lavoura-gold";
+  "relative h-10 rounded-xl transition-all duration-300 hover:translate-x-0.5 before:absolute before:top-1/2 before:left-0 before:h-5 before:w-1 before:-translate-y-1/2 before:rounded-r-full before:bg-lavoura-terracotta before:opacity-0 before:transition-opacity data-[active=true]:bg-white/10 data-[active=true]:before:opacity-100 font-bold [&>svg]:text-lavoura-sky/80 data-[active=true]:[&>svg]:text-lavoura-terracotta";
 
 /** Conteúdo da área autenticada entrando suave a cada troca de página. */
 function ConteudoAnimado() {
@@ -54,6 +65,67 @@ export function AppShell() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const meuAcessoFn = useServerFn(meuAcesso);
+  const contarPendentesFn = useServerFn(contarSolicitacoesPendentes);
+
+  // Quem entrou mas ainda não é atendente de nenhuma unidade vê a tela de
+  // "Solicitar acesso" até o administrador da rede aprovar.
+  const acesso = useQuery({
+    queryKey: ["meu-acesso"],
+    queryFn: () => meuAcessoFn(),
+    refetchInterval: (q) =>
+      q.state.data && !q.state.data.vinculado && q.state.data.solicitacao?.status === "pendente"
+        ? 20_000
+        : false,
+  });
+  const pendentes = useQuery({
+    queryKey: ["acessos-pendentes"],
+    queryFn: () => contarPendentesFn(),
+    enabled: Boolean(acesso.data?.adminDaRede),
+    refetchInterval: 60_000,
+  });
+
+  async function sair() {
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    await supabase.auth.signOut();
+    navigate({ to: "/auth", replace: true });
+  }
+
+  if (acesso.isLoading) {
+    return (
+      <main className="grid min-h-svh place-items-center bg-background text-sm text-muted-foreground">
+        <span className="flex items-center gap-2.5">
+          <span className="relative flex size-2.5">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-lavoura-terracotta opacity-75" />
+            <span className="relative inline-flex size-2.5 rounded-full bg-lavoura-terracotta" />
+          </span>
+          Carregando…
+        </span>
+      </main>
+    );
+  }
+
+  if (
+    acesso.data &&
+    !acesso.data.vinculado &&
+    !(acesso.data.adminDaRede && pathname === "/acessos")
+  ) {
+    return (
+      <SolicitarAcesso
+        acesso={acesso.data}
+        atualizando={acesso.isFetching}
+        onAtualizar={() => {
+          void acesso.refetch().then((res) => {
+            if (res.data?.vinculado) {
+              void queryClient.invalidateQueries({ queryKey: ["atendente"] });
+            }
+          });
+        }}
+        onSair={sair}
+      />
+    );
+  }
 
   if (atendente.isLoading || !atendente.souAdmin) {
     return (
@@ -65,12 +137,7 @@ export function AppShell() {
     );
   }
 
-  async function sair() {
-    await queryClient.cancelQueries();
-    queryClient.clear();
-    await supabase.auth.signOut();
-    navigate({ to: "/auth", replace: true });
-  }
+  const qtdPendentes = pendentes.data ?? 0;
 
   return (
     <SidebarProvider>
@@ -138,6 +205,24 @@ export function AppShell() {
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
+                {acesso.data?.adminDaRede ? (
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      className={ITEM_MENU}
+                      asChild
+                      isActive={pathname === "/acessos"}
+                    >
+                      <Link to="/acessos">
+                        <ShieldCheck /> Acessos
+                        {qtdPendentes > 0 ? (
+                          <span className="pulse-soft ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-lavoura-terracotta px-1.5 text-[11px] font-black text-white">
+                            {qtdPendentes}
+                          </span>
+                        ) : null}
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ) : null}
                 <SidebarMenuItem>
                   <SidebarMenuButton
                     className={ITEM_MENU}
@@ -148,7 +233,7 @@ export function AppShell() {
                   <SidebarMenuSub>
                     <SidebarMenuSubItem>
                       <SidebarMenuSubButton
-                        className="rounded-lg transition-all duration-300 hover:translate-x-0.5 data-[active=true]:bg-white/10 data-[active=true]:text-lavoura-gold"
+                        className="rounded-lg transition-all duration-300 hover:translate-x-0.5 data-[active=true]:bg-white/10 data-[active=true]:text-lavoura-terracotta"
                         asChild
                         isActive={pathname === "/configuracoes/identificacao"}
                       >
@@ -157,7 +242,7 @@ export function AppShell() {
                     </SidebarMenuSubItem>
                     <SidebarMenuSubItem>
                       <SidebarMenuSubButton
-                        className="rounded-lg transition-all duration-300 hover:translate-x-0.5 data-[active=true]:bg-white/10 data-[active=true]:text-lavoura-gold"
+                        className="rounded-lg transition-all duration-300 hover:translate-x-0.5 data-[active=true]:bg-white/10 data-[active=true]:text-lavoura-terracotta"
                         asChild
                         isActive={pathname === "/configuracoes/endereco"}
                       >
@@ -166,7 +251,7 @@ export function AppShell() {
                     </SidebarMenuSubItem>
                     <SidebarMenuSubItem>
                       <SidebarMenuSubButton
-                        className="rounded-lg transition-all duration-300 hover:translate-x-0.5 data-[active=true]:bg-white/10 data-[active=true]:text-lavoura-gold"
+                        className="rounded-lg transition-all duration-300 hover:translate-x-0.5 data-[active=true]:bg-white/10 data-[active=true]:text-lavoura-terracotta"
                         asChild
                         isActive={pathname === "/admin-precos"}
                       >
@@ -175,7 +260,7 @@ export function AppShell() {
                     </SidebarMenuSubItem>
                     <SidebarMenuSubItem>
                       <SidebarMenuSubButton
-                        className="rounded-lg transition-all duration-300 hover:translate-x-0.5 data-[active=true]:bg-white/10 data-[active=true]:text-lavoura-gold"
+                        className="rounded-lg transition-all duration-300 hover:translate-x-0.5 data-[active=true]:bg-white/10 data-[active=true]:text-lavoura-terracotta"
                         asChild
                         isActive={pathname === "/configuracoes/convites"}
                       >

@@ -37,14 +37,16 @@ function TelaAviso({
         />
         {codigo ? (
           <p
-            className="enter-scale mt-8 font-display text-8xl font-bold leading-none"
+            className="ttl enter-scale mt-8 text-8xl leading-none sm:text-9xl"
             style={{ animationDelay: "0.1s" }}
           >
-            <span className="text-gradient-warm">{codigo}</span>
+            <span className="imp">{codigo}</span>
           </p>
         ) : null}
-        <h1 className="mt-6 text-3xl sm:text-4xl">
-          <MaskWords texto={titulo} atraso={0.2} />
+        <h1 className="ttl mt-6 text-[clamp(28px,7vw,42px)]">
+          <span className="tarja">
+            <MaskWords texto={titulo} atraso={0.2} />
+          </span>
         </h1>
         <p
           className="enter-up mt-3 text-sm text-primary-foreground/70"
@@ -70,7 +72,7 @@ function NotFoundComponent() {
       titulo="Página não encontrada"
       texto="O endereço que você abriu não existe ou foi movido."
       acoes={
-        <Link to="/" className="btn-lavoura rounded-full px-6 py-3 text-sm">
+        <Link to="/" className="btn-lavoura px-6 py-3 text-sm">
           Voltar ao início
         </Link>
       }
@@ -96,11 +98,11 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
               router.invalidate();
               reset();
             }}
-            className="btn-lavoura rounded-full px-6 py-3 text-sm"
+            className="btn-lavoura px-6 py-3 text-sm"
           >
             Tentar de novo
           </button>
-          <a href="/" className="tag-glass px-6 py-3 text-sm transition hover:bg-white/15">
+          <a href="/" className="bridge">
             Voltar ao início
           </a>
         </>
@@ -114,7 +116,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { name: "theme-color", content: "#213b2f" },
+      { name: "theme-color", content: "#1a2420" },
       { title: "Lavoura — Lavanderia autosserviço com busca e entrega" },
       {
         name: "description",
@@ -129,11 +131,19 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;0,9..144,800;0,9..144,900;1,9..144,400;1,9..144,500;1,9..144,600&display=swap",
+        rel: "preload",
+        href: "/fonts/nunito-900.woff2",
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
+      },
+      {
+        rel: "preload",
+        href: "/fonts/nunito-600.woff2",
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
       },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
     ],

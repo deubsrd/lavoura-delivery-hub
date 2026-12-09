@@ -107,7 +107,7 @@ function AutonomiaPage() {
             onClick={() => setJanelaDias(n)}
             className={`rounded-full border px-3 py-1 font-medium transition ${
               janelaDias === n
-                ? "border-lavoura-terracotta bg-lavoura-terracotta text-lavoura-cream shadow-[0_4px_12px_hsl(16_65%_48%/0.3)]"
+                ? "border-lavoura-terracotta bg-lavoura-terracotta text-lavoura-cream shadow-[0_4px_12px_rgb(225_124_76/0.3)]"
                 : "bg-card hover:bg-secondary"
             }`}
           >
