@@ -69,7 +69,7 @@ const PASSOS = [
   },
   {
     icon: Sparkles,
-    titulo: "Lavamos e dobramos",
+    titulo: "Lava, seca e dobra",
     texto: "Suas roupas passam pela unidade e voltam prontas para usar.",
   },
   {
