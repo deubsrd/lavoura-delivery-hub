@@ -2,7 +2,7 @@ import { createFileRoute, notFound, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { CheckCircle2, Loader2, SendHorizontal } from "lucide-react";
+import { CalendarClock, Home, Loader2, SendHorizontal, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 
 import {
@@ -31,6 +31,14 @@ import {
 } from "@/lib/lavoura";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import {
+  Bubbles,
+  CheckAnimado,
+  FundoLavoura,
+  MaskWords,
+  OndaDivisoria,
+  Reveal,
+} from "@/components/motion";
 
 /**
  * Formulário de pedido em formato de conversa — substitui a versão anterior
@@ -72,11 +80,28 @@ export const Route = createFileRoute("/$slug/pedido")({
 
 function Aviso({ titulo, texto }: { titulo: string; texto: string }) {
   return (
-    <main className="flex min-h-screen items-center justify-center px-5 text-center">
-      <div>
-        <h1 className="text-3xl">{titulo}</h1>
-        <p className="mt-2 text-sm text-muted-foreground">{texto}</p>
-        <Link to="/" className="mt-6 inline-block text-sm font-medium underline">
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden px-5 text-center text-primary-foreground">
+      <FundoLavoura bolhas={12} />
+      <div className="relative z-10 max-w-md">
+        <img
+          src="/lavoura-logo-branco.svg"
+          alt="Lavoura Lavanderia Autosserviço"
+          className="enter-up mx-auto h-10 w-auto"
+        />
+        <h1 className="mt-8 text-3xl sm:text-4xl">
+          <MaskWords texto={titulo} atraso={0.15} />
+        </h1>
+        <p
+          className="enter-up mt-3 text-sm text-primary-foreground/70"
+          style={{ animationDelay: "0.4s" }}
+        >
+          {texto}
+        </p>
+        <Link
+          to="/"
+          className="btn-lavoura enter-up mt-8 rounded-full px-6 py-3 text-sm"
+          style={{ animationDelay: "0.55s" }}
+        >
           Voltar ao início
         </Link>
       </div>
@@ -556,15 +581,34 @@ function PedidoChatPage() {
   if (confirmado) {
     const tituloEndereco = tipo === "entrega" ? "Endereço de entrega" : "Endereço de coleta";
     return (
-      <main className="min-h-screen bg-background px-5 py-12">
-        <div className="mx-auto max-w-lg text-center">
-          <CheckCircle2 className="mx-auto size-14 text-accent" />
-          <h1 className="mt-4 text-4xl">Pedido recebido!</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            A unidade {unidade.nome} já está com o seu pedido na fila.
-          </p>
+      <main className="min-h-screen bg-background">
+        <section className="relative overflow-hidden px-5 pt-14 pb-24 text-center text-primary-foreground">
+          <FundoLavoura bolhas={20} />
+          <div className="relative z-10 mx-auto max-w-lg">
+            <CheckAnimado className="enter-scale mx-auto size-20" />
+            <h1 className="mt-6 text-4xl sm:text-5xl">
+              <MaskWords texto="Pedido" atraso={0.35} />{" "}
+              <span className="mask-word">
+                <span style={{ animationDelay: "0.45s" }}>
+                  <span className="text-gradient-warm italic">recebido!</span>
+                </span>
+              </span>
+            </h1>
+            <p
+              className="enter-up mt-3 text-sm text-primary-foreground/75"
+              style={{ animationDelay: "0.6s" }}
+            >
+              A unidade {unidade.nome} já está com o seu pedido na fila.
+            </p>
+          </div>
+          <OndaDivisoria />
+        </section>
 
-          <div className="mt-8 space-y-3 rounded-xl border bg-card p-5 text-left text-sm shadow-card">
+        <div className="relative z-10 mx-auto -mt-6 max-w-lg px-5 pb-14 text-center">
+          <Reveal className="card-elevated space-y-3 p-5 text-left text-sm">
+            <p className="flex items-center gap-2 pb-1 font-display text-lg font-semibold">
+              <Sparkles className="size-4 text-lavoura-terracotta" /> Resumo do pedido
+            </p>
             <LinhaResumo rotulo="Nome" valor={nome || clienteEncontrado?.nome_completo || ""} />
             <LinhaResumo rotulo="Serviço" valor={TIPO_SERVICO_LABEL[tipo as TipoServico]} />
             <LinhaResumo rotulo="Cestos" valor={String(cestos)} />
@@ -585,9 +629,9 @@ function PedidoChatPage() {
                 valor={formatarDataHora(confirmado.data_prevista_retorno)}
               />
             ) : null}
-          </div>
+          </Reveal>
 
-          <div className="mt-4 space-y-1.5 rounded-xl border bg-card p-5 text-left text-sm shadow-card">
+          <Reveal atraso={0.12} className="card-elevated mt-4 space-y-1.5 p-5 text-left text-sm">
             {confirmado.detalhamento.map((item) => (
               <div key={item.rotulo} className="flex justify-between gap-4">
                 <span className="text-muted-foreground">{item.rotulo}</span>
@@ -596,34 +640,54 @@ function PedidoChatPage() {
                 </span>
               </div>
             ))}
-            <div className="mt-2 flex justify-between border-t pt-2 font-medium">
-              <span>Total estimado</span>
-              <span>{formatarMoeda(confirmado.valor_total)}</span>
+            <div className="mt-3 flex items-baseline justify-between border-t border-dashed pt-3">
+              <span className="font-medium">Total estimado</span>
+              <span className="font-display text-2xl font-bold text-lavoura-terracotta">
+                {formatarMoeda(confirmado.valor_total)}
+              </span>
             </div>
-          </div>
+          </Reveal>
 
-          <Link to="/" className="mt-8 inline-block text-sm font-medium underline">
-            Voltar ao início
-          </Link>
+          <Reveal atraso={0.2}>
+            <Link to="/" className="btn-lavoura mt-8 rounded-full px-6 py-3 text-sm">
+              <Home className="size-4" /> Voltar ao início
+            </Link>
+          </Reveal>
         </div>
       </main>
     );
   }
 
   return (
-    <main className="flex min-h-screen flex-col bg-background">
-      <header className="sticky top-0 z-10 bg-primary px-5 py-4 text-primary-foreground">
-        <div className="mx-auto max-w-lg">
-          <img
-            src="/lavoura-logo-branco.svg"
-            alt="Lavoura Lavanderia Self Service"
-            className="h-8 w-auto"
-          />
-          <p className="mt-1 text-sm opacity-90">Pedido de busca e entrega — {unidade.nome}</p>
+    <main className="flex min-h-screen flex-col bg-background bg-[radial-gradient(circle_at_15%_20%,hsl(16_65%_48%/0.05),transparent_40%),radial-gradient(circle_at_85%_70%,hsl(38_70%_55%/0.06),transparent_40%)]">
+      <header className="grain hero-bg sticky top-0 z-20 overflow-hidden px-5 py-4 text-primary-foreground shadow-[0_8px_30px_hsl(152_28%_12%/0.25)]">
+        <div className="hero-pattern absolute inset-0" aria-hidden />
+        <Bubbles quantidade={7} />
+        <div className="relative z-10 mx-auto flex max-w-lg items-center justify-between gap-3">
+          <div className="enter-up min-w-0">
+            <img
+              src="/lavoura-logo-branco.svg"
+              alt="Lavoura Lavanderia Autosserviço"
+              className="h-7 w-auto"
+            />
+            <p className="mt-1.5 truncate text-sm text-primary-foreground/80">
+              Busca e entrega · {unidade.nome}
+            </p>
+          </div>
+          <span
+            className="tag-glass enter-scale shrink-0 py-1 text-xs"
+            style={{ animationDelay: "0.2s" }}
+          >
+            <span className="relative flex size-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex size-2 rounded-full bg-emerald-400" />
+            </span>
+            Online
+          </span>
         </div>
       </header>
 
-      <div className="mx-auto w-full max-w-lg flex-1 space-y-3 px-4 py-5">
+      <div className="mx-auto w-full max-w-lg flex-1 space-y-3 px-4 py-6">
         {mensagens.map((m) => (
           <Bolha key={m.id} autor={m.autor}>
             {m.conteudo}
@@ -662,11 +726,7 @@ function PedidoChatPage() {
                 horarioSelecionado={horarioColeta}
                 onSelecionarHorario={setHorarioColeta}
               />
-              <Button
-                size="sm"
-                onClick={confirmarHorario}
-                className="bg-accent text-accent-foreground hover:bg-accent/90"
-              >
+              <Button size="sm" variant="lavoura" onClick={confirmarHorario}>
                 Confirmar horário
               </Button>
             </div>
@@ -695,7 +755,7 @@ function PedidoChatPage() {
         {passo === "calculando" ? (
           <Bolha autor="bot">
             <span className="flex items-center gap-2">
-              <Loader2 className="size-4 animate-spin" /> Calculando…
+              <Loader2 className="size-4 animate-spin text-lavoura-terracotta" /> Calculando…
             </span>
           </Bolha>
         ) : null}
@@ -704,11 +764,11 @@ function PedidoChatPage() {
           <Bolha autor="bot">
             <div className="w-full space-y-3">
               {resumo.deliveryMensagemErro ? (
-                <p className="rounded-lg bg-secondary p-2 text-xs text-muted-foreground">
+                <p className="rounded-xl bg-secondary p-2.5 text-xs text-muted-foreground">
                   {resumo.deliveryMensagemErro}
                 </p>
               ) : null}
-              <div className="space-y-1.5 rounded-xl border bg-card p-3 text-sm">
+              <div className="space-y-1.5 rounded-xl border border-border/70 bg-background p-3.5 text-sm">
                 {resumo.detalhamento.map((item) => (
                   <div key={item.rotulo} className="flex justify-between gap-4">
                     <span className="text-muted-foreground">{item.rotulo}</span>
@@ -717,15 +777,18 @@ function PedidoChatPage() {
                     </span>
                   </div>
                 ))}
-                <div className="mt-2 flex justify-between border-t pt-2 font-medium">
-                  <span>Total estimado</span>
-                  <span>{formatarMoeda(resumo.valorTotal)}</span>
+                <div className="mt-2 flex items-baseline justify-between border-t border-dashed pt-2.5">
+                  <span className="font-medium">Total estimado</span>
+                  <span className="font-display text-xl font-bold text-lavoura-terracotta">
+                    {formatarMoeda(resumo.valorTotal)}
+                  </span>
                 </div>
               </div>
 
               {resumo.foraDoHorario ? (
-                <div className="space-y-2 rounded-xl border-2 border-accent bg-accent/10 p-3">
-                  <p className="text-sm font-medium text-accent">
+                <div className="space-y-2 rounded-xl border-2 border-lavoura-terracotta/60 bg-lavoura-terracotta/5 p-3">
+                  <p className="flex items-start gap-1.5 text-sm font-medium text-lavoura-terracotta">
+                    <CalendarClock className="mt-0.5 size-4 shrink-0" />
                     Estamos fora do horário de atendimento agora — escolha o horário de coleta:
                   </p>
                   <SeletorHorarioColeta
@@ -747,9 +810,10 @@ function PedidoChatPage() {
               </p>
 
               <Button
+                variant="lavoura"
                 onClick={confirmarPedidoFinal}
                 disabled={enviarMutation.isPending || (resumo.foraDoHorario && !horarioColeta)}
-                className="w-full bg-accent text-accent-foreground hover:bg-accent/90"
+                className="h-11 w-full rounded-full"
               >
                 {enviarMutation.isPending ? <Loader2 className="size-4 animate-spin" /> : null}
                 Confirmar pedido
@@ -762,7 +826,7 @@ function PedidoChatPage() {
       </div>
 
       {ehPassoDeTexto(passo) ? (
-        <div className="sticky bottom-0 border-t bg-card px-4 py-3">
+        <div className="enter-up sticky bottom-0 z-10 border-t border-border/60 bg-card/85 px-4 py-3 backdrop-blur-xl">
           <div className="mx-auto flex max-w-lg items-center gap-2">
             <Input
               autoFocus
@@ -791,7 +855,8 @@ function PedidoChatPage() {
               size="icon"
               onClick={() => responderTexto()}
               disabled={buscaCpfMutation.isPending || criarClienteMutation.isPending}
-              className="shrink-0 bg-accent text-accent-foreground hover:bg-accent/90"
+              variant="lavoura"
+              className="shrink-0 rounded-full"
             >
               {buscaCpfMutation.isPending || criarClienteMutation.isPending ? (
                 <Loader2 className="size-4 animate-spin" />
@@ -852,12 +917,22 @@ function placeholderDoPasso(passo: Passo): string {
 function Bolha({ autor, children }: { autor: "bot" | "usuario"; children: ReactNode }) {
   const doUsuario = autor === "usuario";
   return (
-    <div className={`flex ${doUsuario ? "justify-end" : "justify-start"}`}>
+    <div
+      className={`flex items-end gap-2 ${doUsuario ? "enter-right justify-end" : "enter-left justify-start"}`}
+    >
+      {doUsuario ? null : (
+        <span
+          aria-hidden
+          className="organic-blob grid size-8 shrink-0 place-items-center bg-lavoura-forest font-display text-sm font-bold text-lavoura-cream"
+        >
+          L
+        </span>
+      )}
       <div
-        className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm ${
+        className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm/relaxed ${
           doUsuario
-            ? "rounded-br-sm bg-accent text-accent-foreground"
-            : "rounded-bl-sm bg-secondary text-secondary-foreground"
+            ? "rounded-br-md bg-gradient-to-br from-lavoura-terracotta to-[hsl(20_70%_52%)] text-lavoura-cream shadow-[0_4px_14px_hsl(16_65%_48%/0.3)]"
+            : "rounded-bl-md border border-border/60 bg-card text-card-foreground shadow-card"
         }`}
       >
         {children}
@@ -867,7 +942,11 @@ function Bolha({ autor, children }: { autor: "bot" | "usuario"; children: ReactN
 }
 
 function RespostasRapidas({ children }: { children: ReactNode }) {
-  return <div className="flex flex-wrap justify-end gap-2">{children}</div>;
+  return (
+    <div className="enter-up flex flex-wrap justify-end gap-2" style={{ animationDelay: "0.15s" }}>
+      {children}
+    </div>
+  );
 }
 
 function BotaoResposta({ onClick, children }: { onClick: () => void; children: ReactNode }) {
@@ -875,7 +954,7 @@ function BotaoResposta({ onClick, children }: { onClick: () => void; children: R
     <button
       type="button"
       onClick={onClick}
-      className="rounded-full border border-accent bg-accent/10 px-4 py-2 text-sm font-medium text-accent-foreground transition hover:bg-accent/20"
+      className="rounded-full border-[1.5px] border-lavoura-terracotta/60 bg-card px-4 py-2 text-sm font-medium text-foreground shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-lavoura-terracotta hover:bg-lavoura-terracotta hover:text-lavoura-cream hover:shadow-[0_6px_18px_hsl(16_65%_48%/0.3)] active:scale-95"
     >
       {children}
     </button>
@@ -939,10 +1018,10 @@ function SeletorHorarioColeta({
             key={dia.data}
             type="button"
             onClick={() => onSelecionarDia(dia.data)}
-            className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition ${
+            className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition-all duration-300 ${
               dia.data === diaAtual.data
-                ? "border-accent bg-accent/10 text-accent-foreground"
-                : "bg-card hover:bg-secondary"
+                ? "border-lavoura-terracotta bg-lavoura-terracotta text-lavoura-cream shadow-[0_4px_12px_hsl(16_65%_48%/0.3)]"
+                : "bg-card hover:border-lavoura-terracotta/50 hover:bg-secondary"
             }`}
           >
             {rotuloDiaColeta(dia)}
@@ -955,10 +1034,10 @@ function SeletorHorarioColeta({
             key={slot.inicioIso}
             type="button"
             onClick={() => onSelecionarHorario(slot.inicioIso)}
-            className={`rounded-lg border py-2 text-sm transition ${
+            className={`rounded-xl border py-2 text-sm transition-all duration-300 ${
               slot.inicioIso === horarioSelecionado
-                ? "border-accent bg-accent/10 font-medium"
-                : "bg-card hover:bg-secondary"
+                ? "scale-105 border-lavoura-terracotta bg-lavoura-terracotta font-medium text-lavoura-cream shadow-[0_4px_12px_hsl(16_65%_48%/0.3)]"
+                : "bg-card hover:-translate-y-0.5 hover:border-lavoura-terracotta/50"
             }`}
           >
             {horaCurta(slot.horaLocal)}

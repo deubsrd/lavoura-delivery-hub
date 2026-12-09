@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAtendenteAdmin } from "@/hooks/use-atendente-admin";
 import { AcessoRestrito } from "@/components/acesso-restrito";
 import { PaginaHeader } from "@/components/pagina-header";
+import { Bubbles, Contador, Reveal } from "@/components/motion";
 import {
   FORMA_PAGAMENTO_LABEL,
   TIPO_SERVICO_LABEL,
@@ -308,9 +309,15 @@ function SecaoDashboard() {
 
   return (
     <main className="mx-auto w-full max-w-[1800px] space-y-6 px-5 py-8 xl:px-10">
-      <PaginaHeader titulo="Dashboard" />
+      <PaginaHeader
+        titulo="Dashboard"
+        descricao="Vendas, clientes e operação da unidade em tempo real."
+      />
 
-      <div className="flex flex-wrap items-center gap-2 text-sm">
+      <div
+        className="enter-up flex flex-wrap items-center gap-2 rounded-2xl border border-border/60 bg-card/70 px-4 py-3 text-sm backdrop-blur"
+        style={{ animationDelay: "0.2s" }}
+      >
         <label htmlFor="filtro-pagamento" className="font-medium">
           Forma de pagamento
         </label>
@@ -318,7 +325,7 @@ function SecaoDashboard() {
           id="filtro-pagamento"
           value={filtroPagamento}
           onChange={(e) => setFiltroPagamento(e.target.value as FiltroPagamento)}
-          className="h-9 rounded-md border bg-background px-2 text-sm"
+          className="h-9 cursor-pointer rounded-xl border-[1.5px] border-input bg-card px-3 text-sm transition hover:border-lavoura-terracotta/50 focus:border-lavoura-terracotta focus:ring-[3px] focus:ring-lavoura-terracotta/15 focus:outline-none"
         >
           <option value="todas">Todas</option>
           {(Object.keys(FORMA_PAGAMENTO_LABEL) as FormaPagamento[]).map((f) => (
@@ -334,38 +341,55 @@ function SecaoDashboard() {
       </div>
 
       {carregandoStats ? (
-        <p className="text-sm text-muted-foreground">Carregando…</p>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+          {Array.from({ length: 6 }, (_, i) => (
+            <div key={i} className="shine h-28 rounded-2xl bg-secondary" />
+          ))}
+        </div>
       ) : (
         <>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
             <StatTile
               rotulo="Hoje"
-              valor={formatarMoeda(metricas.hoje.valor)}
+              numero={metricas.hoje.valor}
+              formatar={formatarMoeda}
+              destaque
+              indice={0}
               variacao={metricas.hoje.variacao}
             />
             <StatTile
               rotulo="Esta semana"
-              valor={formatarMoeda(metricas.semana.valor)}
+              numero={metricas.semana.valor}
+              formatar={formatarMoeda}
+              indice={1}
               variacao={metricas.semana.variacao}
             />
             <StatTile
               rotulo="Este mês"
-              valor={formatarMoeda(metricas.mes.valor)}
+              numero={metricas.mes.valor}
+              formatar={formatarMoeda}
+              indice={2}
               variacao={metricas.mes.variacao}
             />
             <StatTile
               rotulo="Ticket médio"
-              valor={formatarMoeda(metricas.ticketMedio.valor)}
+              numero={metricas.ticketMedio.valor}
+              formatar={formatarMoeda}
+              indice={3}
               variacao={metricas.ticketMedio.variacao}
             />
             <StatTile
               rotulo="Clientes novos"
-              valor={String(metricas.clientesNovos.valor)}
+              numero={metricas.clientesNovos.valor}
+              formatar={inteiro}
+              indice={4}
               variacao={metricas.clientesNovos.variacao}
             />
             <StatTile
               rotulo="Clientes recorrentes"
-              valor={String(metricas.clientesRecorrentes.valor)}
+              numero={metricas.clientesRecorrentes.valor}
+              formatar={inteiro}
+              indice={5}
               variacao={metricas.clientesRecorrentes.variacao}
             />
           </div>
@@ -375,12 +399,14 @@ function SecaoDashboard() {
               <StatTileSimples
                 key={f}
                 rotulo={`${FORMA_PAGAMENTO_LABEL[f]} (mês)`}
-                valor={formatarMoeda(vendasMesPorPagamento.get(f) ?? 0)}
+                numero={vendasMesPorPagamento.get(f) ?? 0}
+                formatar={formatarMoeda}
               />
             ))}
             <StatTileSimples
               rotulo="Não informado (mês)"
-              valor={formatarMoeda(vendasMesPorPagamento.get("nao_informado") ?? 0)}
+              numero={vendasMesPorPagamento.get("nao_informado") ?? 0}
+              formatar={formatarMoeda}
             />
           </section>
 
@@ -389,17 +415,20 @@ function SecaoDashboard() {
           <section className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-5">
             <StatTileSimples
               rotulo="Km percorridos (mês)"
-              valor={`${metricas.kmEsteMes.toFixed(1)} km`}
+              numero={metricas.kmEsteMes}
+              formatar={(n) => `${n.toFixed(1)} km`}
             />
             <StatTileSimples
               rotulo="Cancelamento (mês)"
-              valor={`${metricas.taxaCancelamentoEsteMes.toFixed(1)}%`}
+              numero={metricas.taxaCancelamentoEsteMes}
+              formatar={(n) => `${n.toFixed(1)}%`}
             />
             {(["busca", "entrega", "busca_e_entrega", "balcao"] as TipoServico[]).map((tipo) => (
               <StatTileSimples
                 key={tipo}
                 rotulo={TIPO_SERVICO_LABEL[tipo]}
-                valor={String(metricas.porTipoEsteMes[tipo])}
+                numero={metricas.porTipoEsteMes[tipo]}
+                formatar={inteiro}
               />
             ))}
           </section>
@@ -432,33 +461,84 @@ function Variacao({ percentual }: { percentual: number | null }) {
   );
 }
 
+const inteiro = (n: number) => String(Math.round(n));
+
 function StatTile({
   rotulo,
-  valor,
+  numero,
+  formatar,
   variacao,
+  destaque = false,
+  indice = 0,
 }: {
   rotulo: string;
-  valor: string;
+  numero: number;
+  formatar: (n: number) => string;
   variacao: number | null;
+  destaque?: boolean;
+  indice?: number;
 }) {
   return (
-    <div className="rounded-xl border bg-card p-4 shadow-card">
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-sm text-muted-foreground">{rotulo}</p>
-        <Variacao percentual={variacao} />
+    <Reveal atraso={indice * 0.06} className="h-full">
+      <div
+        className={`group relative h-full overflow-hidden rounded-2xl p-4 transition-all duration-500 hover:-translate-y-1 ${
+          destaque
+            ? "grain hero-bg text-primary-foreground shadow-[0_16px_40px_hsl(152_28%_12%/0.35)]"
+            : "card-elevated border border-border/60 hover:shadow-[var(--shadow-elevated-lg)]"
+        }`}
+      >
+        {destaque ? (
+          <>
+            <div
+              aria-hidden
+              className="pulse-soft absolute -right-10 -bottom-10 h-32 w-32 rounded-full bg-lavoura-terracotta/30 blur-2xl"
+            />
+            <Bubbles quantidade={5} />
+          </>
+        ) : null}
+        <div className="relative z-10 flex items-center justify-between gap-2">
+          <p
+            className={`text-sm ${destaque ? "text-primary-foreground/75" : "text-muted-foreground"}`}
+          >
+            {rotulo}
+          </p>
+          <Variacao percentual={variacao} />
+        </div>
+        <p
+          className={`relative z-10 mt-2 font-display text-2xl font-bold tracking-tight xl:text-[1.7rem] ${
+            destaque ? "" : "transition-colors group-hover:text-lavoura-terracotta"
+          }`}
+        >
+          <Contador valor={numero} formatar={formatar} />
+        </p>
+        <p
+          className={`relative z-10 mt-0.5 text-xs ${destaque ? "text-primary-foreground/60" : "text-muted-foreground"}`}
+        >
+          vs período anterior
+        </p>
       </div>
-      <p className="mt-2 text-2xl font-medium">{valor}</p>
-      <p className="mt-0.5 text-xs text-muted-foreground">vs período anterior</p>
-    </div>
+    </Reveal>
   );
 }
 
-function StatTileSimples({ rotulo, valor }: { rotulo: string; valor: string }) {
+function StatTileSimples({
+  rotulo,
+  numero,
+  formatar,
+}: {
+  rotulo: string;
+  numero: number;
+  formatar: (n: number) => string;
+}) {
   return (
-    <div className="rounded-xl border bg-card p-4 shadow-card">
-      <p className="text-xs text-muted-foreground">{rotulo}</p>
-      <p className="mt-1 text-2xl font-medium">{valor}</p>
-    </div>
+    <Reveal direcao="scale" className="h-full">
+      <div className="card-elevated group h-full border border-border/60 p-4 hover:-translate-y-1 hover:shadow-[var(--shadow-elevated-lg)]">
+        <p className="text-xs text-muted-foreground">{rotulo}</p>
+        <p className="mt-1 font-display text-2xl font-bold tracking-tight transition-colors group-hover:text-lavoura-terracotta">
+          <Contador valor={numero} formatar={formatar} />
+        </p>
+      </div>
+    </Reveal>
   );
 }
 
@@ -557,21 +637,30 @@ function SecaoGrafico({ filtroPagamento }: { filtroPagamento: FiltroPagamento })
       : `Ano de ${referencia.getFullYear()}`;
 
   return (
-    <section className="space-y-3 rounded-xl border bg-card p-4 shadow-card">
+    <Reveal as="section" className="card-elevated space-y-4 border border-border/60 p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex overflow-hidden rounded-md border text-sm">
+        <div className="relative grid grid-cols-2 rounded-xl bg-secondary p-1 text-sm">
+          <span
+            aria-hidden
+            className="absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-lg bg-lavoura-forest shadow-card transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            style={{ transform: modo === "diario" ? "translateX(0)" : "translateX(100%)" }}
+          />
           <button
             onClick={() => setModo("diario")}
-            className={`px-3 py-1.5 font-medium transition ${
-              modo === "diario" ? "bg-primary text-primary-foreground" : "hover:bg-secondary"
+            className={`relative z-10 px-4 py-1.5 font-medium transition-colors duration-300 ${
+              modo === "diario"
+                ? "text-lavoura-cream"
+                : "text-muted-foreground hover:text-foreground"
             }`}
           >
             Diário
           </button>
           <button
             onClick={() => setModo("mensal")}
-            className={`px-3 py-1.5 font-medium transition ${
-              modo === "mensal" ? "bg-primary text-primary-foreground" : "hover:bg-secondary"
+            className={`relative z-10 px-4 py-1.5 font-medium transition-colors duration-300 ${
+              modo === "mensal"
+                ? "text-lavoura-cream"
+                : "text-muted-foreground hover:text-foreground"
             }`}
           >
             Mensal
@@ -589,7 +678,7 @@ function SecaoGrafico({ filtroPagamento }: { filtroPagamento: FiltroPagamento })
       </div>
 
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-medium">Vendas por período ({tituloPeriodo})</h2>
+        <h2 className="text-xl">Vendas por período ({tituloPeriodo})</h2>
         <div className="flex items-center gap-3 text-sm">
           <button
             onClick={() =>
@@ -636,7 +725,9 @@ function SecaoGrafico({ filtroPagamento }: { filtroPagamento: FiltroPagamento })
               dataKey="valor"
               stroke="var(--color-vendas)"
               fill="url(#gradienteVendas)"
-              strokeWidth={2}
+              strokeWidth={2.5}
+              animationDuration={1200}
+              animationEasing="ease-out"
             />
           </AreaChart>
         </ChartContainer>
@@ -662,6 +753,6 @@ function SecaoGrafico({ filtroPagamento }: { filtroPagamento: FiltroPagamento })
           </table>
         </div>
       ) : null}
-    </section>
+    </Reveal>
   );
 }

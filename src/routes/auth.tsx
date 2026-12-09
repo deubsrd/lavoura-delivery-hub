@@ -9,6 +9,7 @@ import { validarCodigoConvite } from "@/lib/atendentes.functions";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { TelaAcesso } from "@/components/tela-acesso";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -146,194 +147,202 @@ function AuthPage() {
 
   if (recuperando) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-primary px-5 py-10">
-        <div className="w-full max-w-sm rounded-2xl bg-card p-7 shadow-card">
-          <img
-            src="/lavoura-logo-verde.svg"
-            alt="Lavoura Lavanderia Self Service"
-            className="h-9 w-auto"
-          />
-          <h1 className="mt-2 text-3xl">Recuperar senha</h1>
-
-          {linkRecuperacaoEnviado ? (
-            <p className="mt-6 rounded-lg bg-secondary p-3 text-sm">
-              Se esse e-mail tiver uma conta cadastrada, enviamos um link para redefinir a senha.
-              Confira sua caixa de entrada (e o spam).
-            </p>
-          ) : (
-            <>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Informe seu e-mail para receber um link de redefinição de senha.
-              </p>
-              <form onSubmit={onSubmitRecuperacao} className="mt-5 space-y-4">
-                <div className="space-y-1.5">
-                  <Label>E-mail</Label>
-                  <Input
-                    type="email"
-                    value={emailRecuperacao}
-                    onChange={(e) => setEmailRecuperacao(e.target.value)}
-                    autoComplete="email"
-                    required
-                  />
-                </div>
-                <Button
-                  type="submit"
-                  disabled={enviandoRecuperacao}
-                  className="h-11 w-full bg-accent text-accent-foreground hover:bg-accent/90"
-                >
-                  {enviandoRecuperacao ? <Loader2 className="size-4 animate-spin" /> : null}
-                  Enviar link de recuperação
-                </Button>
-              </form>
-            </>
-          )}
-
-          <button
-            type="button"
-            onClick={() => {
-              setRecuperando(false);
-              setLinkRecuperacaoEnviado(false);
-              setEmailRecuperacao("");
-            }}
-            className="mt-6 block w-full text-center text-xs text-muted-foreground underline"
-          >
-            Voltar para o acesso
-          </button>
-        </div>
-      </main>
-    );
-  }
-
-  return (
-    <main className="flex min-h-screen items-center justify-center bg-primary px-5 py-10">
-      <div className="w-full max-w-sm rounded-2xl bg-card p-7 shadow-card">
+      <TelaAcesso>
         <img
           src="/lavoura-logo-verde.svg"
-          alt="Lavoura Lavanderia Self Service"
-          className="h-9 w-auto"
+          alt="Lavoura Lavanderia Autosserviço"
+          className="h-9 w-auto lg:h-8"
         />
-        <h1 className="mt-2 text-3xl">Painel da unidade</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Acesso restrito à equipe.</p>
+        <h1 className="mt-5 text-3xl">Recuperar senha</h1>
 
-        {avisoEmail ? (
-          <p className="mt-6 rounded-lg bg-secondary p-3 text-sm">
-            Enviamos um e-mail de confirmação. Confirme o endereço para acessar o painel.
+        {linkRecuperacaoEnviado ? (
+          <p className="enter-up mt-6 rounded-xl border border-lavoura-terracotta/20 bg-lavoura-terracotta/5 p-4 text-sm">
+            Se esse e-mail tiver uma conta cadastrada, enviamos um link para redefinir a senha.
+            Confira sua caixa de entrada (e o spam).
           </p>
         ) : (
           <>
-            <div className="mt-6 flex gap-2 rounded-lg bg-secondary p-1">
-              {(["entrar", "cadastrar"] as const).map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  onClick={() => setModo(m)}
-                  className={`flex-1 rounded-md py-1.5 text-sm transition ${
-                    modo === m ? "bg-card font-medium shadow-card" : "text-muted-foreground"
-                  }`}
-                >
-                  {m === "entrar" ? "Entrar" : "Criar acesso"}
-                </button>
-              ))}
-            </div>
-
-            <form onSubmit={onSubmit} className="mt-5 space-y-4">
-              {modo === "cadastrar" ? (
-                <>
-                  <div className="space-y-1.5">
-                    <Label>Seu nome</Label>
-                    <Input value={nome} onChange={(e) => setNome(e.target.value)} required />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label>Código de convite</Label>
-                    <Input
-                      value={codigoConvite}
-                      onChange={(e) => setCodigoConvite(e.target.value.toUpperCase())}
-                      placeholder="Recebido da sua unidade"
-                      autoCapitalize="characters"
-                      required
-                    />
-                    <p className="text-xs text-muted-foreground">
-                      Peça o código à responsável da sua unidade Lavoura.
-                    </p>
-                  </div>
-                </>
-              ) : null}
-
+            <p className="mt-1 text-sm text-muted-foreground">
+              Informe seu e-mail para receber um link de redefinição de senha.
+            </p>
+            <form onSubmit={onSubmitRecuperacao} className="mt-5 space-y-4">
               <div className="space-y-1.5">
                 <Label>E-mail</Label>
                 <Input
                   type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  value={emailRecuperacao}
+                  onChange={(e) => setEmailRecuperacao(e.target.value)}
                   autoComplete="email"
                   required
                 />
               </div>
-              <div className="space-y-1.5">
-                <Label>Senha</Label>
-                <Input
-                  type="password"
-                  value={senha}
-                  onChange={(e) => setSenha(e.target.value)}
-                  autoComplete={modo === "entrar" ? "current-password" : "new-password"}
-                  minLength={6}
-                  required
-                />
-                {modo === "entrar" ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setRecuperando(true);
-                      setEmailRecuperacao(email);
-                    }}
-                    className="text-xs text-muted-foreground underline"
-                  >
-                    Esqueci minha senha
-                  </button>
-                ) : null}
-              </div>
               <Button
                 type="submit"
-                disabled={carregando}
-                className="h-11 w-full bg-accent text-accent-foreground hover:bg-accent/90"
+                disabled={enviandoRecuperacao}
+                variant="lavoura"
+                className="h-12 w-full text-[15px]"
               >
-                {carregando ? <Loader2 className="size-4 animate-spin" /> : null}
-                {modo === "entrar" ? "Entrar" : "Criar acesso"}
+                {enviandoRecuperacao ? <Loader2 className="size-4 animate-spin" /> : null}
+                Enviar link de recuperação
               </Button>
             </form>
-
-            {modo === "entrar" ? (
-              <div className="mt-5">
-                <div className="flex items-center gap-3" aria-hidden="true">
-                  <span className="h-px flex-1 bg-border" />
-                  <span className="text-xs text-muted-foreground">ou</span>
-                  <span className="h-px flex-1 bg-border" />
-                </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={carregandoGoogle || carregando}
-                  onClick={entrarComGoogle}
-                  className="mt-5 h-11 w-full"
-                >
-                  {carregandoGoogle ? (
-                    <Loader2 className="size-4 animate-spin" />
-                  ) : (
-                    <span className="grid size-5 place-items-center rounded-full border border-border text-xs font-bold">
-                      G
-                    </span>
-                  )}
-                  Entrar com Google
-                </Button>
-              </div>
-            ) : null}
           </>
         )}
 
-        <Link to="/" className="mt-6 block text-center text-xs text-muted-foreground underline">
-          Voltar ao site
-        </Link>
-      </div>
-    </main>
+        <button
+          type="button"
+          onClick={() => {
+            setRecuperando(false);
+            setLinkRecuperacaoEnviado(false);
+            setEmailRecuperacao("");
+          }}
+          className="mt-6 block w-full text-center text-xs text-muted-foreground transition hover:text-foreground"
+        >
+          Voltar para o acesso
+        </button>
+      </TelaAcesso>
+    );
+  }
+
+  return (
+    <TelaAcesso>
+      <img
+        src="/lavoura-logo-verde.svg"
+        alt="Lavoura Lavanderia Autosserviço"
+        className="h-9 w-auto lg:h-8"
+      />
+      <h1 className="mt-5 text-3xl">Painel da unidade</h1>
+      <p className="mt-1 text-sm text-muted-foreground">Acesso restrito à equipe.</p>
+
+      {avisoEmail ? (
+        <p className="enter-up mt-6 rounded-xl border border-lavoura-terracotta/20 bg-lavoura-terracotta/5 p-4 text-sm">
+          Enviamos um e-mail de confirmação. Confirme o endereço para acessar o painel.
+        </p>
+      ) : (
+        <>
+          <div className="relative mt-6 grid grid-cols-2 rounded-xl bg-secondary p-1">
+            <span
+              aria-hidden
+              className="absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-lg bg-card shadow-card transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              style={{ transform: modo === "entrar" ? "translateX(0)" : "translateX(100%)" }}
+            />
+            {(["entrar", "cadastrar"] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                onClick={() => setModo(m)}
+                className={`relative z-10 rounded-lg py-2 text-sm transition-colors duration-300 ${
+                  modo === m
+                    ? "font-medium text-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {m === "entrar" ? "Entrar" : "Criar acesso"}
+              </button>
+            ))}
+          </div>
+
+          <form onSubmit={onSubmit} className="mt-5 space-y-4">
+            {modo === "cadastrar" ? (
+              <div className="enter-up space-y-4">
+                <div className="space-y-1.5">
+                  <Label>Seu nome</Label>
+                  <Input value={nome} onChange={(e) => setNome(e.target.value)} required />
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Código de convite</Label>
+                  <Input
+                    value={codigoConvite}
+                    onChange={(e) => setCodigoConvite(e.target.value.toUpperCase())}
+                    placeholder="Recebido da sua unidade"
+                    autoCapitalize="characters"
+                    required
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Peça o código à responsável da sua unidade Lavoura.
+                  </p>
+                </div>
+              </div>
+            ) : null}
+
+            <div className="space-y-1.5">
+              <Label>E-mail</Label>
+              <Input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                autoComplete="email"
+                required
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label>Senha</Label>
+              <Input
+                type="password"
+                value={senha}
+                onChange={(e) => setSenha(e.target.value)}
+                autoComplete={modo === "entrar" ? "current-password" : "new-password"}
+                minLength={6}
+                required
+              />
+              {modo === "entrar" ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRecuperando(true);
+                    setEmailRecuperacao(email);
+                  }}
+                  className="link-underline text-xs text-muted-foreground transition hover:text-foreground"
+                >
+                  Esqueci minha senha
+                </button>
+              ) : null}
+            </div>
+            <Button
+              type="submit"
+              disabled={carregando}
+              variant="lavoura"
+              className="h-12 w-full text-[15px]"
+            >
+              {carregando ? <Loader2 className="size-4 animate-spin" /> : null}
+              {modo === "entrar" ? "Entrar" : "Criar acesso"}
+            </Button>
+          </form>
+
+          {modo === "entrar" ? (
+            <div className="mt-5">
+              <div className="flex items-center gap-3" aria-hidden="true">
+                <span className="h-px flex-1 bg-border" />
+                <span className="text-xs text-muted-foreground">ou</span>
+                <span className="h-px flex-1 bg-border" />
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={carregandoGoogle || carregando}
+                onClick={entrarComGoogle}
+                className="mt-5 h-11 w-full"
+              >
+                {carregandoGoogle ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : (
+                  <span className="grid size-5 place-items-center rounded-full border border-border text-xs font-bold text-lavoura-terracotta">
+                    G
+                  </span>
+                )}
+                Entrar com Google
+              </Button>
+            </div>
+          ) : null}
+        </>
+      )}
+
+      <Link
+        to="/"
+        className="mt-6 block text-center text-xs text-muted-foreground transition hover:text-foreground"
+      >
+        Voltar ao site
+      </Link>
+    </TelaAcesso>
   );
 }

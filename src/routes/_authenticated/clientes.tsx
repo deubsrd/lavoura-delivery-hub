@@ -30,32 +30,53 @@ function ClientesPage() {
   const [aba, setAba] = useState<Aba>("clientes");
 
   if (atendente.isLoading) {
-    return <main className="p-8 text-center text-sm text-muted-foreground">Carregando…</main>;
+    return (
+      <main className="grid min-h-[60vh] place-items-center p-8 text-sm text-muted-foreground">
+        <span className="flex items-center gap-2.5">
+          <span className="relative flex size-2.5">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-lavoura-terracotta opacity-75" />
+            <span className="relative inline-flex size-2.5 rounded-full bg-lavoura-terracotta" />
+          </span>
+          Carregando…
+        </span>
+      </main>
+    );
   }
   if (!atendente.souAdmin) return <AcessoRestrito />;
 
   return (
-    <main className="mx-auto max-w-4xl space-y-6 px-5 py-8">
+    <main className="stagger-children mx-auto max-w-4xl space-y-6 px-5 py-8">
       <PaginaHeader titulo="Clientes" />
-      <div className="flex overflow-hidden rounded-md border text-sm w-fit">
+      <div className="relative grid w-fit grid-cols-2 rounded-xl bg-secondary p-1 text-sm">
+        <span
+          aria-hidden
+          className="absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-lg bg-lavoura-forest shadow-card transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          style={{ transform: aba === "clientes" ? "translateX(0)" : "translateX(100%)" }}
+        />
         <button
           onClick={() => setAba("clientes")}
-          className={`px-3 py-1.5 font-medium transition ${
-            aba === "clientes" ? "bg-primary text-primary-foreground" : "hover:bg-secondary"
+          className={`relative z-10 px-4 py-1.5 font-medium transition-colors duration-300 ${
+            aba === "clientes"
+              ? "text-lavoura-cream"
+              : "text-muted-foreground hover:text-foreground"
           }`}
         >
           Clientes
         </button>
         <button
           onClick={() => setAba("cancelamentos")}
-          className={`px-3 py-1.5 font-medium transition ${
-            aba === "cancelamentos" ? "bg-primary text-primary-foreground" : "hover:bg-secondary"
+          className={`relative z-10 px-4 py-1.5 font-medium transition-colors duration-300 ${
+            aba === "cancelamentos"
+              ? "text-lavoura-cream"
+              : "text-muted-foreground hover:text-foreground"
           }`}
         >
           Cancelamentos
         </button>
       </div>
-      {aba === "clientes" ? <SecaoClientes /> : <SecaoCancelamentos />}
+      <div key={aba} className="enter-up">
+        {aba === "clientes" ? <SecaoClientes /> : <SecaoCancelamentos />}
+      </div>
     </main>
   );
 }
@@ -92,10 +113,10 @@ function SecaoCancelamentos() {
   }
 
   return (
-    <div className="overflow-x-auto rounded-xl border bg-card">
+    <div className="card-elevated scrollbar-thin overflow-x-auto border border-border/60">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b text-left text-xs text-muted-foreground">
+          <tr className="border-b bg-secondary/60 text-left text-xs tracking-wide text-muted-foreground uppercase">
             <th className="px-3 py-2 font-medium">Cliente</th>
             <th className="px-3 py-2 font-medium">Telefone</th>
             <th className="px-3 py-2 font-medium">Motivo</th>
@@ -104,7 +125,10 @@ function SecaoCancelamentos() {
         </thead>
         <tbody>
           {cancelamentos.data.map((p) => (
-            <tr key={p.id} className="border-b last:border-0">
+            <tr
+              key={p.id}
+              className="border-b transition-colors last:border-0 hover:bg-lavoura-terracotta/5"
+            >
               <td className="px-3 py-2 font-medium">{p.nome_completo}</td>
               <td className="px-3 py-2 text-muted-foreground">{maskTelefone(p.telefone)}</td>
               <td className="px-3 py-2 text-muted-foreground">
@@ -205,9 +229,9 @@ function SecaoClientes() {
   return (
     <section className="space-y-4">
       <div className="grid grid-cols-2 gap-3 sm:max-w-xs">
-        <div className="rounded-xl border bg-card p-4 shadow-card">
+        <div className="card-elevated border border-border/60 p-4">
           <p className="text-xs text-muted-foreground">Total de clientes</p>
-          <p className="mt-1 text-2xl font-medium">{total}</p>
+          <p className="mt-1 font-display text-3xl font-bold">{total}</p>
         </div>
       </div>
 
@@ -236,10 +260,10 @@ function SecaoClientes() {
         <p className="text-sm text-muted-foreground">Carregando…</p>
       ) : clientesQuery.data && clientesQuery.data.clientes.length > 0 ? (
         <>
-          <div className="overflow-x-auto rounded-xl border bg-card">
+          <div className="card-elevated scrollbar-thin overflow-x-auto border border-border/60">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b text-left text-xs text-muted-foreground">
+                <tr className="border-b bg-secondary/60 text-left text-xs tracking-wide text-muted-foreground uppercase">
                   <th className="px-3 py-2 font-medium">Nome</th>
                   <th className="px-3 py-2 font-medium">Telefone</th>
                   <th className="px-3 py-2 font-medium">CPF</th>
@@ -250,7 +274,10 @@ function SecaoClientes() {
               </thead>
               <tbody>
                 {clientesQuery.data.clientes.map((c) => (
-                  <tr key={c.id} className="border-b last:border-0">
+                  <tr
+                    key={c.id}
+                    className="border-b transition-colors last:border-0 hover:bg-lavoura-terracotta/5"
+                  >
                     <td className="px-3 py-2 font-medium">{c.nome_completo}</td>
                     <td className="px-3 py-2 text-muted-foreground">{maskTelefone(c.telefone)}</td>
                     <td className="px-3 py-2 text-muted-foreground">{maskCpf(c.cpf)}</td>

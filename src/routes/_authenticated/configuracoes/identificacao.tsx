@@ -37,12 +37,22 @@ function IdentificacaoPage() {
   const atendente = useAtendenteAdmin();
 
   if (atendente.isLoading) {
-    return <main className="p-8 text-center text-sm text-muted-foreground">Carregando…</main>;
+    return (
+      <main className="grid min-h-[60vh] place-items-center p-8 text-sm text-muted-foreground">
+        <span className="flex items-center gap-2.5">
+          <span className="relative flex size-2.5">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-lavoura-terracotta opacity-75" />
+            <span className="relative inline-flex size-2.5 rounded-full bg-lavoura-terracotta" />
+          </span>
+          Carregando…
+        </span>
+      </main>
+    );
   }
   if (!atendente.souAdmin) return <AcessoRestrito />;
 
   return (
-    <main className="mx-auto max-w-2xl space-y-6 px-5 py-8">
+    <main className="stagger-children mx-auto max-w-2xl space-y-6 px-5 py-8">
       <PaginaHeader titulo="Identificação da unidade" />
       <SecaoIdentificacao unidadeId={atendente.unidadeId!} />
       <SecaoMidiaPropaganda unidadeId={atendente.unidadeId!} />
@@ -96,7 +106,11 @@ function SecaoIdentificacao({ unidadeId }: { unidadeId: string }) {
     <section className="space-y-4">
       <div className="space-y-1.5">
         <Label>Nome da unidade</Label>
-        <Input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Lavoura Boa Vista" />
+        <Input
+          value={nome}
+          onChange={(e) => setNome(e.target.value)}
+          placeholder="Lavoura Boa Vista"
+        />
       </div>
       <div className="space-y-1.5">
         <Label>Cidade</Label>
@@ -184,7 +198,7 @@ function SecaoMidiaPropaganda({ unidadeId }: { unidadeId: string }) {
   const midia = midiaQuery.data;
 
   return (
-    <section className="space-y-4 rounded-xl border bg-card p-4 shadow-card">
+    <section className="space-y-4 card-elevated border border-border/60 p-4">
       <div>
         <h2 className="text-lg font-medium">Mídia de propaganda</h2>
         <p className="text-sm text-muted-foreground">
@@ -270,7 +284,11 @@ function SecaoHorarios() {
     const porDia = new Map(
       horariosQuery.data.map((h) => [
         h.dia_semana,
-        { ...h, hora_abertura: h.hora_abertura.slice(0, 5), hora_fechamento: h.hora_fechamento.slice(0, 5) },
+        {
+          ...h,
+          hora_abertura: h.hora_abertura.slice(0, 5),
+          hora_fechamento: h.hora_fechamento.slice(0, 5),
+        },
       ]),
     );
     setHorarios(horariosPadrao().map((padrao) => porDia.get(padrao.dia_semana) ?? padrao));
@@ -292,12 +310,12 @@ function SecaoHorarios() {
   const algumInvalido = horarios.some((h) => h.ativo && h.hora_abertura >= h.hora_fechamento);
 
   return (
-    <section className="space-y-4 rounded-xl border bg-card p-4 shadow-card">
+    <section className="space-y-4 card-elevated border border-border/60 p-4">
       <div>
         <h2 className="text-lg font-medium">Horário de funcionamento</h2>
         <p className="text-sm text-muted-foreground">
-          Defina o horário de atendimento de cada dia da semana. Fora desses horários, o cliente
-          é convidado a agendar o pedido para o próximo horário disponível.
+          Defina o horário de atendimento de cada dia da semana. Fora desses horários, o cliente é
+          convidado a agendar o pedido para o próximo horário disponível.
         </p>
       </div>
       {horariosQuery.isLoading ? (
@@ -325,7 +343,9 @@ function SecaoHorarios() {
                   <Input
                     type="time"
                     value={h.hora_fechamento}
-                    onChange={(e) => atualizarDia(h.dia_semana, { hora_fechamento: e.target.value })}
+                    onChange={(e) =>
+                      atualizarDia(h.dia_semana, { hora_fechamento: e.target.value })
+                    }
                     className="h-9 w-28"
                   />
                 </div>

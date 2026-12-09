@@ -24,12 +24,22 @@ function EnderecoPage() {
   const atendente = useAtendenteAdmin();
 
   if (atendente.isLoading) {
-    return <main className="p-8 text-center text-sm text-muted-foreground">Carregando…</main>;
+    return (
+      <main className="grid min-h-[60vh] place-items-center p-8 text-sm text-muted-foreground">
+        <span className="flex items-center gap-2.5">
+          <span className="relative flex size-2.5">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-lavoura-terracotta opacity-75" />
+            <span className="relative inline-flex size-2.5 rounded-full bg-lavoura-terracotta" />
+          </span>
+          Carregando…
+        </span>
+      </main>
+    );
   }
   if (!atendente.souAdmin) return <AcessoRestrito />;
 
   return (
-    <main className="mx-auto max-w-2xl space-y-3 px-5 py-8">
+    <main className="stagger-children mx-auto max-w-2xl space-y-3 px-5 py-8">
       <PaginaHeader titulo="Endereço da unidade" />
       <SecaoEndereco />
     </main>
@@ -64,8 +74,7 @@ function SecaoEndereco() {
       setEndereco(res.endereco_completo ?? endereco);
       enderecoAtual.refetch();
     },
-    onError: (error: Error) =>
-      toast.error(error.message || "Não foi possível salvar o endereço."),
+    onError: (error: Error) => toast.error(error.message || "Não foi possível salvar o endereço."),
   });
 
   const localizacaoConfirmada =

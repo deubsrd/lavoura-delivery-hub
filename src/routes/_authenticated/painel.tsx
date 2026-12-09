@@ -63,6 +63,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { SidebarTrigger } from "@/components/ui/sidebar";
+import { Bubbles, DrumRing, MaskWords } from "@/components/motion";
 import {
   Dialog,
   DialogContent,
@@ -425,29 +426,43 @@ function PainelPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-20 border-b bg-primary px-4 py-3 text-primary-foreground">
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+      <header className="grain hero-bg sticky top-0 z-20 overflow-hidden px-4 py-4 text-primary-foreground shadow-[0_10px_30px_hsl(152_28%_12%/0.25)]">
+        <div aria-hidden className="hero-pattern absolute inset-0" />
+        <div
+          aria-hidden
+          className="pulse-soft pointer-events-none absolute -top-24 left-1/3 h-56 w-56 rounded-full bg-lavoura-terracotta/20 blur-[90px]"
+        />
+        <DrumRing className="absolute -top-44 -right-24 z-[1] h-80 w-80 opacity-50" />
+        <Bubbles quantidade={6} />
+        <div className="relative z-10 grid grid-cols-1 items-center gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               {atendente.data?.role === "admin" ? (
-                <SidebarTrigger className="-ml-1.5 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground" />
+                <SidebarTrigger className="-ml-1.5 rounded-xl text-primary-foreground hover:bg-white/10 hover:text-primary-foreground" />
               ) : null}
               <img
                 src="/lavoura-logo-branco.svg"
-                alt="Lavoura Lavanderia Self Service"
-                className="h-6 w-auto"
+                alt="Lavoura Lavanderia Autosserviço"
+                className="enter-up h-6 w-auto"
               />
             </div>
-            <h1 className="mt-1 truncate text-xl leading-tight sm:text-2xl">
-              {unidade ? `${unidade.nome} · ${unidade.cidade}` : "Painel de pedidos"}
+            <h1 className="mt-1.5 truncate text-xl leading-tight sm:text-3xl">
+              <MaskWords
+                key={unidade ? unidade.nome : "painel"}
+                texto={unidade ? `${unidade.nome} · ${unidade.cidade}` : "Painel de pedidos"}
+                atraso={0.1}
+              />
             </h1>
           </div>
-          <div className="flex items-center gap-1">
+          <div
+            className="enter-up -ml-2 flex flex-wrap items-center gap-1 sm:ml-0 sm:justify-end"
+            style={{ animationDelay: "0.15s" }}
+          >
             <Button
               variant="ghost"
               size="sm"
               onClick={() => setCriandoBalcao(true)}
-              className="text-primary-foreground hover:bg-primary-foreground/10"
+              className="rounded-xl text-primary-foreground/85 transition-all hover:-translate-y-0.5 hover:bg-white/10 hover:text-primary-foreground"
             >
               <Store className="size-4" /> Balcão
             </Button>
@@ -455,7 +470,7 @@ function PainelPage() {
               variant="ghost"
               size="sm"
               onClick={() => setCriandoManual(true)}
-              className="text-primary-foreground hover:bg-primary-foreground/10"
+              className="rounded-xl text-primary-foreground/85 transition-all hover:-translate-y-0.5 hover:bg-white/10 hover:text-primary-foreground"
             >
               <Plus className="size-4" /> Pedido manual
             </Button>
@@ -463,7 +478,7 @@ function PainelPage() {
               variant="ghost"
               size="sm"
               asChild
-              className="text-primary-foreground hover:bg-primary-foreground/10"
+              className="rounded-xl text-primary-foreground/85 transition-all hover:-translate-y-0.5 hover:bg-white/10 hover:text-primary-foreground"
             >
               <Link to="/estoque">
                 <Package className="size-4" /> Estoque
@@ -474,7 +489,7 @@ function PainelPage() {
                 variant="ghost"
                 size="sm"
                 asChild
-                className="text-primary-foreground hover:bg-primary-foreground/10"
+                className="rounded-xl text-primary-foreground/85 transition-all hover:-translate-y-0.5 hover:bg-white/10 hover:text-primary-foreground"
               >
                 <Link to="/admin-precos">
                   <Settings className="size-4" /> Preços
@@ -485,7 +500,7 @@ function PainelPage() {
               variant="ghost"
               size="sm"
               onClick={sair}
-              className="text-primary-foreground hover:bg-primary-foreground/10"
+              className="rounded-xl text-primary-foreground/85 transition-all hover:-translate-y-0.5 hover:bg-white/10 hover:text-primary-foreground"
             >
               <LogOut className="size-4" /> Sair
             </Button>
@@ -494,9 +509,9 @@ function PainelPage() {
       </header>
 
       {alerta.isRinging ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 bg-destructive px-4 py-2 text-sm text-destructive-foreground">
+        <div className="enter-up shine flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-destructive to-lavoura-terracotta px-4 py-2.5 text-sm text-destructive-foreground shadow-[0_6px_20px_rgba(239,68,68,0.35)]">
           <span className="flex items-center gap-2 font-medium">
-            <BellRing className="size-4 animate-pulse" />
+            <BellRing className="wiggle size-4" style={{ animationDuration: "1.2s" }} />
             {pedidosRecebidos.length === 1
               ? "1 pedido novo aguardando aceite"
               : `${pedidosRecebidos.length} pedidos novos aguardando aceite`}
@@ -514,27 +529,30 @@ function PainelPage() {
       ) : null}
 
       {!atendente.isLoading && !atendente.data ? (
-        <div className="mx-auto mt-8 max-w-lg rounded-xl border border-dashed p-5 text-sm text-muted-foreground">
+        <div className="enter-up mx-auto mt-8 max-w-lg rounded-2xl border border-dashed border-lavoura-terracotta/30 bg-lavoura-terracotta/5 p-5 text-sm text-muted-foreground">
           Seu usuário ainda não está vinculado a nenhuma unidade. Peça ao responsável da rede para
           fazer o vínculo para você ver a fila de pedidos.
         </div>
       ) : null}
 
-      <div className="space-y-3 border-b bg-card px-4 py-4">
+      <div
+        className="enter-up relative z-10 mx-3 -mt-1 space-y-3 rounded-b-2xl border border-t-0 border-border/60 bg-card/90 px-4 py-4 shadow-card backdrop-blur-xl sm:mx-4"
+        style={{ animationDelay: "0.1s" }}
+      >
         <div className="relative">
-          <Search className="absolute top-2.5 left-3 size-4 text-muted-foreground" />
+          <Search className="absolute top-3 left-3.5 size-4 text-lavoura-terracotta" />
           <Input
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
             placeholder="Buscar por nome ou telefone"
-            className="pl-9"
+            className="h-11 pl-10"
           />
         </div>
         <div className="flex flex-wrap gap-2">
           <select
             value={periodo}
             onChange={(e) => setPeriodo(e.target.value as "30" | "90" | "all")}
-            className="h-9 rounded-md border bg-background px-2 text-sm"
+            className="h-9 cursor-pointer rounded-xl border-[1.5px] border-input bg-card px-3 text-sm transition hover:border-lavoura-terracotta/50 focus:border-lavoura-terracotta focus:ring-[3px] focus:ring-lavoura-terracotta/15 focus:outline-none"
             title="Período de pedidos carregados"
           >
             <option value="30">Últimos 30 dias</option>
@@ -544,7 +562,7 @@ function PainelPage() {
           <select
             value={filtroStatus}
             onChange={(e) => setFiltroStatus(e.target.value as PedidoStatus | "")}
-            className="h-9 rounded-md border bg-background px-2 text-sm"
+            className="h-9 cursor-pointer rounded-xl border-[1.5px] border-input bg-card px-3 text-sm transition hover:border-lavoura-terracotta/50 focus:border-lavoura-terracotta focus:ring-[3px] focus:ring-lavoura-terracotta/15 focus:outline-none"
           >
             <option value="">Todos os status</option>
             {COLUNAS.map((s) => (
@@ -556,7 +574,7 @@ function PainelPage() {
           <select
             value={filtroTipo}
             onChange={(e) => setFiltroTipo(e.target.value as TipoServico | "")}
-            className="h-9 rounded-md border bg-background px-2 text-sm"
+            className="h-9 cursor-pointer rounded-xl border-[1.5px] border-input bg-card px-3 text-sm transition hover:border-lavoura-terracotta/50 focus:border-lavoura-terracotta focus:ring-[3px] focus:ring-lavoura-terracotta/15 focus:outline-none"
           >
             <option value="">Todos os serviços</option>
             {(["busca", "entrega", "busca_e_entrega", "balcao"] as TipoServico[]).map((t) => (
@@ -588,8 +606,8 @@ function PainelPage() {
         </div>
       </div>
 
-      <div className="flex items-start gap-4 overflow-x-auto p-4">
-        {COLUNAS.map((coluna) => {
+      <div className="scrollbar-thin flex items-start gap-4 overflow-x-auto p-4 pt-6">
+        {COLUNAS.map((coluna, indiceColuna) => {
           const cards = lista.filter((p) => p.status === coluna);
 
           // Coluna vazia fica minimizada (só um carimbo vertical) pra
@@ -600,9 +618,12 @@ function PainelPage() {
               <section
                 key={coluna}
                 title={STATUS_LABEL[coluna]}
-                className="flex w-11 shrink-0 flex-col items-center gap-2 rounded-lg border border-dashed py-3 text-muted-foreground"
+                className="enter-up flex w-11 shrink-0 flex-col items-center gap-2 rounded-2xl border border-dashed border-border bg-secondary/40 py-3 text-muted-foreground transition-colors hover:border-lavoura-terracotta/40"
+                style={{ animationDelay: `${0.15 + indiceColuna * 0.05}s` }}
               >
-                <Badge variant="secondary">0</Badge>
+                <Badge variant="secondary" className="bg-card">
+                  0
+                </Badge>
                 <span className="[writing-mode:vertical-rl] rotate-180 text-xs whitespace-nowrap">
                   {STATUS_LABEL[coluna]}
                 </span>
@@ -611,15 +632,38 @@ function PainelPage() {
           }
 
           return (
-            <section key={coluna} className="w-[280px] shrink-0">
-              <div className="mb-3 flex items-center justify-between">
-                <h2 className="text-xl">{STATUS_LABEL[coluna]}</h2>
-                <Badge variant="secondary">{cards.length}</Badge>
+            <section
+              key={coluna}
+              className="enter-up w-[290px] shrink-0 rounded-2xl bg-secondary/50 p-2.5"
+              style={{ animationDelay: `${0.15 + indiceColuna * 0.06}s` }}
+            >
+              <div className="mb-3 flex items-center justify-between px-1.5 pt-1">
+                <h2 className="flex items-center gap-2 text-lg">
+                  <span
+                    className={`size-2.5 rounded-full ${
+                      coluna === "cancelado"
+                        ? "bg-muted-foreground"
+                        : coluna === "entregue"
+                          ? "bg-emerald-500"
+                          : coluna === "recebido"
+                            ? "pulse-soft bg-lavoura-terracotta"
+                            : "bg-lavoura-gold"
+                    }`}
+                  />
+                  {STATUS_LABEL[coluna]}
+                </h2>
+                <span
+                  key={cards.length}
+                  className="enter-scale grid h-6 min-w-6 place-items-center rounded-full bg-lavoura-forest px-2 text-xs font-semibold text-lavoura-cream"
+                >
+                  {cards.length}
+                </span>
               </div>
               <div className="space-y-3">
-                {cards.map((p) => (
+                {cards.map((p, i) => (
                   <Card
                     key={p.id}
+                    atraso={Math.min(i, 8) * 0.05}
                     pedido={p}
                     onAbrir={() => setDetalheId(p.id)}
                     onAvancar={(novo) => mudarStatus(p, novo)}
@@ -661,7 +705,7 @@ function PainelPage() {
                   href={whatsappLink(detalhe.telefone)}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full bg-accent px-4 py-2 font-medium text-accent-foreground"
+                  className="btn-lavoura rounded-full px-4 py-2"
                 >
                   <MessageCircle className="size-4" /> {maskTelefone(detalhe.telefone)}
                 </a>
@@ -976,7 +1020,11 @@ function Endereco({
   destaque?: boolean;
 }) {
   return (
-    <div className={`rounded-lg border p-3 ${destaque ? "border-accent bg-accent/10" : "bg-card"}`}>
+    <div
+      className={`rounded-xl border p-3 transition-colors ${
+        destaque ? "border-lavoura-terracotta/50 bg-lavoura-terracotta/5" : "bg-card"
+      }`}
+    >
       <p className="font-medium">{titulo}</p>
       <p className="text-muted-foreground">
         {rua}, {numero} — {bairro}
@@ -1429,7 +1477,7 @@ function NovoPedidoManualForm({
                 onClick={() => setMesmoEndereco(op.valor)}
                 className={`flex-1 rounded-lg border p-2 text-sm transition ${
                   mesmoEndereco === op.valor
-                    ? "border-accent bg-accent/10 font-medium"
+                    ? "border-lavoura-terracotta bg-lavoura-terracotta/10 font-medium"
                     : "bg-card hover:bg-secondary"
                 }`}
               >
@@ -1659,12 +1707,15 @@ async function copiarMensagemDelivery(pedido: Pedido) {
 
 function Card({
   pedido,
+  atraso = 0,
   onAbrir,
   onAvancar,
   onVisualizar,
   onCancelar,
 }: {
   pedido: Pedido;
+  /** atraso da animação de entrada, em segundos */
+  atraso?: number;
   onAbrir: () => void;
   onAvancar: (novo: PedidoStatus) => void;
   onVisualizar: () => void;
@@ -1688,17 +1739,28 @@ function Card({
 
   return (
     <article
-      className={`rounded-xl border bg-card p-3 shadow-card transition ${
+      className={`card-in group relative overflow-hidden rounded-2xl border bg-card p-3.5 transition-all duration-300 hover:-translate-y-1 ${
         destaqueVermelho
-          ? "shadow-[0_0_18px_3px_rgba(239,68,68,0.45)]"
+          ? "glow-ring-red border-red-300"
           : destaqueVerde
-            ? "shadow-[0_0_18px_3px_rgba(34,197,94,0.35)]"
-            : ""
+            ? "border-emerald-300 shadow-[0_0_0_1px_rgba(34,197,94,0.35),0_0_18px_3px_rgba(34,197,94,0.25)]"
+            : "border-border/60 shadow-card hover:shadow-[var(--shadow-elevated-lg)]"
       }`}
+      style={{ animationDelay: `${atraso}s` }}
     >
+      <span
+        aria-hidden
+        className={`absolute inset-y-0 left-0 w-1 ${
+          destaqueVermelho
+            ? "bg-red-500"
+            : destaqueVerde
+              ? "bg-emerald-500"
+              : "bg-lavoura-terracotta/0 transition-colors duration-300 group-hover:bg-lavoura-terracotta"
+        }`}
+      />
       <button onClick={onAbrir} className="w-full text-left">
         <div className="flex items-start justify-between gap-2">
-          <p className="flex items-center gap-1.5 font-medium">
+          <p className="flex items-center gap-1.5 font-semibold transition-colors group-hover:text-lavoura-terracotta">
             {pedido.nome_completo}
             {pedido.origem === "manual" ? (
               <Badge variant="outline" className="text-[10px] font-normal">
@@ -1706,7 +1768,10 @@ function Card({
               </Badge>
             ) : null}
           </p>
-          <Badge variant={pedido.tipo_servico === "busca_e_entrega" ? "default" : "secondary"}>
+          <Badge
+            variant={pedido.tipo_servico === "busca_e_entrega" ? "default" : "secondary"}
+            className="shrink-0"
+          >
             {pedido.tipo_servico === "balcao" ? (
               <Store className="size-3" />
             ) : pedido.tipo_servico === "entrega" ? (
@@ -1745,7 +1810,7 @@ function Card({
           href={whatsappLink(pedido.telefone)}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-xs font-medium"
+          className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-xs font-medium transition-all duration-300 hover:-translate-y-0.5 hover:bg-lavoura-forest hover:text-lavoura-cream"
         >
           <MessageCircle className="size-3" /> WhatsApp
         </a>
@@ -1753,7 +1818,7 @@ function Card({
           <button
             type="button"
             onClick={() => copiarMensagemDelivery(pedido)}
-            className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-xs font-medium"
+            className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-xs font-medium transition-all duration-300 hover:-translate-y-0.5 hover:bg-lavoura-forest hover:text-lavoura-cream"
           >
             <Copy className="size-3" /> Copiar mensagem de delivery
           </button>
@@ -1762,7 +1827,7 @@ function Card({
           <button
             type="button"
             onClick={onVisualizar}
-            className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-xs font-medium"
+            className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-xs font-medium transition-all duration-300 hover:-translate-y-0.5 hover:bg-lavoura-forest hover:text-lavoura-cream"
           >
             <Eye className="size-3" /> Marcar como visualizado
           </button>
@@ -1788,7 +1853,10 @@ function Card({
           </Button>
         ) : null}
         {pedido.status !== "cancelado" && pedido.status !== "entregue" ? (
-          <button onClick={onCancelar} className="text-xs text-muted-foreground underline">
+          <button
+            onClick={onCancelar}
+            className="link-underline text-xs text-muted-foreground transition hover:text-destructive"
+          >
             Cancelar
           </button>
         ) : null}

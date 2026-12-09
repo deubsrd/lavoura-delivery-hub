@@ -107,7 +107,17 @@ function AdminPrecosPage() {
   });
 
   if (atendente.isLoading) {
-    return <main className="p-8 text-center text-sm text-muted-foreground">Carregando…</main>;
+    return (
+      <main className="grid min-h-[60vh] place-items-center p-8 text-sm text-muted-foreground">
+        <span className="flex items-center gap-2.5">
+          <span className="relative flex size-2.5">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-lavoura-terracotta opacity-75" />
+            <span className="relative inline-flex size-2.5 rounded-full bg-lavoura-terracotta" />
+          </span>
+          Carregando…
+        </span>
+      </main>
+    );
   }
 
   if (!atendente.data) {
@@ -133,7 +143,7 @@ function AdminPrecosPage() {
   }
 
   return (
-    <main className="mx-auto max-w-2xl space-y-10 px-5 py-8">
+    <main className="stagger-children mx-auto max-w-2xl space-y-10 px-5 py-8">
       <PaginaHeader titulo="Preços" />
 
       <SecaoPrecosBase
@@ -164,7 +174,9 @@ function SecaoPrecosBase({
   precos: ConfiguracaoPrecos | null;
   onSalvo: () => void;
 }) {
-  const [atendenteValor, setAtendenteValor] = useState(String(precos?.valor_atendente_por_pedido ?? ""));
+  const [atendenteValor, setAtendenteValor] = useState(
+    String(precos?.valor_atendente_por_pedido ?? ""),
+  );
 
   const salvar = useMutation({
     mutationFn: async () => {
@@ -299,7 +311,7 @@ function SecaoPrecosPorHorario({
                 title={DIAS_SEMANA[i]}
                 className={`flex size-8 items-center justify-center rounded-full border text-xs font-medium transition ${
                   diasSelecionados.has(i)
-                    ? "border-accent bg-accent/10 text-accent-foreground"
+                    ? "border-lavoura-terracotta bg-lavoura-terracotta text-lavoura-cream shadow-[0_4px_12px_hsl(16_65%_48%/0.3)]"
                     : "bg-background hover:bg-secondary"
                 }`}
               >
@@ -433,7 +445,10 @@ function SecaoFaixas({
       <h2 className="text-2xl">Faixas de delivery</h2>
       <div className="space-y-2">
         {faixas.map((f) => (
-          <div key={f.id} className="flex items-center justify-between rounded-lg border bg-card p-3 text-sm">
+          <div
+            key={f.id}
+            className="flex items-center justify-between rounded-lg border bg-card p-3 text-sm"
+          >
             <span>
               Até {f.distancia_ate_km} km — R$ {f.valor.toFixed(2)}
             </span>
@@ -454,13 +469,30 @@ function SecaoFaixas({
       <div className="flex items-end gap-2">
         <div className="space-y-1.5">
           <Label>Até (km)</Label>
-          <Input type="number" step="0.1" min="0" className="w-28" value={distancia} onChange={(e) => setDistancia(e.target.value)} />
+          <Input
+            type="number"
+            step="0.1"
+            min="0"
+            className="w-28"
+            value={distancia}
+            onChange={(e) => setDistancia(e.target.value)}
+          />
         </div>
         <div className="space-y-1.5">
           <Label>Valor (R$)</Label>
-          <Input type="number" step="0.01" min="0" className="w-28" value={valor} onChange={(e) => setValor(e.target.value)} />
+          <Input
+            type="number"
+            step="0.01"
+            min="0"
+            className="w-28"
+            value={valor}
+            onChange={(e) => setValor(e.target.value)}
+          />
         </div>
-        <Button onClick={() => adicionar.mutate()} disabled={adicionar.isPending || !distancia || !valor}>
+        <Button
+          onClick={() => adicionar.mutate()}
+          disabled={adicionar.isPending || !distancia || !valor}
+        >
           {adicionar.isPending ? <Loader2 className="size-4 animate-spin" /> : null}
           Adicionar
         </Button>

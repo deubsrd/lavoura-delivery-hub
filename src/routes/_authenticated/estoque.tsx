@@ -78,7 +78,17 @@ function EstoquePage() {
   const [gerenciandoItens, setGerenciandoItens] = useState(false);
 
   if (atendente.isLoading) {
-    return <main className="p-8 text-center text-sm text-muted-foreground">Carregando…</main>;
+    return (
+      <main className="grid min-h-[60vh] place-items-center p-8 text-sm text-muted-foreground">
+        <span className="flex items-center gap-2.5">
+          <span className="relative flex size-2.5">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-lavoura-terracotta opacity-75" />
+            <span className="relative inline-flex size-2.5 rounded-full bg-lavoura-terracotta" />
+          </span>
+          Carregando…
+        </span>
+      </main>
+    );
   }
   if (!atendente.data) {
     return (
@@ -95,7 +105,7 @@ function EstoquePage() {
   const souAdmin = atendente.data.role === "admin";
 
   return (
-    <main className="mx-auto w-full max-w-7xl space-y-5 px-5 py-8 lg:px-8">
+    <main className="stagger-children mx-auto w-full max-w-7xl space-y-5 px-5 py-8 lg:px-8">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 sm:flex sm:flex-wrap sm:justify-between">
         <div className="min-w-0">
           <PaginaHeader titulo="Estoque" />
@@ -268,8 +278,8 @@ function ContagemDiaria({
           return (
             <div
               key={item.id}
-              className={`flex items-center justify-between gap-3 rounded-lg border p-3 ${
-                atualizadoHoje ? "bg-card" : "border-accent/60 bg-accent/5"
+              className={`flex items-center justify-between gap-3 rounded-xl border p-3 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-card ${
+                atualizadoHoje ? "bg-card" : "border-lavoura-terracotta/50 bg-lavoura-terracotta/5"
               }`}
             >
               <div className="min-w-0">
@@ -334,7 +344,8 @@ function ContagemDiaria({
       <Button
         onClick={() => confirmarMutation.mutate()}
         disabled={confirmarMutation.isPending}
-        className="w-full bg-accent text-accent-foreground hover:bg-accent/90"
+        variant="lavoura"
+        className="w-full"
       >
         {confirmarMutation.isPending ? <Loader2 className="size-4 animate-spin" /> : null}
         Confirmar contagem do dia
@@ -400,7 +411,7 @@ function GerenciarItens({ unidadeId }: { unidadeId: string }) {
         {(itens.data ?? []).map((item) => (
           <div
             key={item.id}
-            className={`flex items-center justify-between gap-2 rounded-lg border p-3 text-sm ${
+            className={`flex items-center justify-between gap-2 rounded-xl border bg-card p-3 text-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-card ${
               item.ativo ? "" : "opacity-50"
             }`}
           >
@@ -496,7 +507,7 @@ function FormularioItem({
           <select
             value={categoria}
             onChange={(e) => setCategoria(e.target.value as Categoria)}
-            className="h-9 w-full rounded-md border bg-background px-2 text-sm"
+            className="h-10 w-full cursor-pointer rounded-xl border-[1.5px] border-input bg-card px-3 text-sm transition hover:border-lavoura-terracotta/50 focus:border-lavoura-terracotta focus:ring-[3px] focus:ring-lavoura-terracotta/15 focus:outline-none"
           >
             {(["limpeza", "geladeira"] as Categoria[]).map((c) => (
               <option key={c} value={c}>
@@ -510,7 +521,7 @@ function FormularioItem({
           <select
             value={unidadeMedida}
             onChange={(e) => setUnidadeMedida(e.target.value as UnidadeMedida)}
-            className="h-9 w-full rounded-md border bg-background px-2 text-sm"
+            className="h-10 w-full cursor-pointer rounded-xl border-[1.5px] border-input bg-card px-3 text-sm transition hover:border-lavoura-terracotta/50 focus:border-lavoura-terracotta focus:ring-[3px] focus:ring-lavoura-terracotta/15 focus:outline-none"
           >
             {(["litro", "unidade", "pacote"] as UnidadeMedida[]).map((u) => (
               <option key={u} value={u}>
@@ -565,11 +576,7 @@ function FormularioItem({
         <Button variant="outline" onClick={onCancelar} className="flex-1">
           Cancelar
         </Button>
-        <Button
-          onClick={salvar}
-          disabled={salvando}
-          className="flex-1 bg-accent text-accent-foreground hover:bg-accent/90"
-        >
+        <Button onClick={salvar} disabled={salvando} variant="lavoura" className="flex-1">
           {salvando ? <Loader2 className="size-4 animate-spin" /> : null}
           Salvar
         </Button>

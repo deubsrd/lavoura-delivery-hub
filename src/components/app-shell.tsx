@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { KanbanSquare, LayoutDashboard, LogOut, Package, Settings2, Users } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
+import { Bubbles, DrumRing } from "@/components/motion";
 import { useAtendenteAdmin } from "@/hooks/use-atendente-admin";
 import {
   Sidebar,
@@ -21,6 +22,20 @@ import {
   SidebarProvider,
   SidebarRail,
 } from "@/components/ui/sidebar";
+
+/** Item ativo do menu: barrinha terracota à esquerda + fundo translúcido. */
+const ITEM_MENU =
+  "relative h-10 rounded-xl transition-all duration-300 hover:translate-x-0.5 before:absolute before:top-1/2 before:left-0 before:h-5 before:w-1 before:-translate-y-1/2 before:rounded-r-full before:bg-lavoura-terracotta before:opacity-0 before:transition-opacity data-[active=true]:bg-white/10 data-[active=true]:before:opacity-100 [&>svg]:text-lavoura-gold/80 data-[active=true]:[&>svg]:text-lavoura-gold";
+
+/** Conteúdo da área autenticada entrando suave a cada troca de página. */
+function ConteudoAnimado() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  return (
+    <div key={pathname} className="page-enter min-h-svh">
+      <Outlet />
+    </div>
+  );
+}
 
 const CAMINHOS_CONFIGURACOES = [
   "/configuracoes/identificacao",
@@ -43,8 +58,8 @@ export function AppShell() {
   if (atendente.isLoading || !atendente.souAdmin) {
     return (
       <SidebarProvider>
-        <SidebarInset>
-          <Outlet />
+        <SidebarInset className="min-w-0">
+          <ConteudoAnimado />
         </SidebarInset>
       </SidebarProvider>
     );
@@ -60,52 +75,80 @@ export function AppShell() {
   return (
     <SidebarProvider>
       <Sidebar collapsible="offcanvas">
-        <SidebarHeader>
+        {/* Decoração do site: brilho terracota, tambor girando e bolhas */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="pulse-soft absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-lavoura-terracotta/20 blur-[90px]" />
+          <div className="absolute top-1/3 -right-20 h-48 w-48 rounded-full bg-lavoura-gold/10 blur-[80px]" />
+          <DrumRing className="absolute -right-32 -bottom-32 h-80 w-80 opacity-40" />
+          <Bubbles quantidade={6} />
+        </div>
+        <SidebarHeader className="relative z-10 px-4 pt-5 pb-3">
           <img
             src="/lavoura-logo-branco.svg"
-            alt="Lavoura Lavanderia Self Service"
-            className="h-6 w-auto px-2 py-1"
+            alt="Lavoura Lavanderia Autosserviço"
+            className="enter-up h-7 w-auto self-start"
           />
+          <span className="line-accent mt-3 w-12" />
         </SidebarHeader>
-        <SidebarContent>
+        <SidebarContent className="relative z-10 px-1">
           <SidebarGroup>
             <SidebarGroupContent>
               <SidebarMenu>
                 <SidebarMenuItem>
-                  <SidebarMenuButton asChild isActive={pathname === "/painel"}>
+                  <SidebarMenuButton
+                    className={ITEM_MENU}
+                    asChild
+                    isActive={pathname === "/painel"}
+                  >
                     <Link to="/painel">
                       <KanbanSquare /> Pedidos
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
                 <SidebarMenuItem>
-                  <SidebarMenuButton asChild isActive={pathname === "/dashboard"}>
+                  <SidebarMenuButton
+                    className={ITEM_MENU}
+                    asChild
+                    isActive={pathname === "/dashboard"}
+                  >
                     <Link to="/dashboard">
                       <LayoutDashboard /> Dashboard
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
                 <SidebarMenuItem>
-                  <SidebarMenuButton asChild isActive={pathname === "/clientes"}>
+                  <SidebarMenuButton
+                    className={ITEM_MENU}
+                    asChild
+                    isActive={pathname === "/clientes"}
+                  >
                     <Link to="/clientes">
                       <Users /> Clientes
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
                 <SidebarMenuItem>
-                  <SidebarMenuButton asChild isActive={pathname === "/estoque"}>
+                  <SidebarMenuButton
+                    className={ITEM_MENU}
+                    asChild
+                    isActive={pathname === "/estoque"}
+                  >
                     <Link to="/estoque">
                       <Package /> Estoque
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
                 <SidebarMenuItem>
-                  <SidebarMenuButton isActive={CAMINHOS_CONFIGURACOES.includes(pathname)}>
+                  <SidebarMenuButton
+                    className={ITEM_MENU}
+                    isActive={CAMINHOS_CONFIGURACOES.includes(pathname)}
+                  >
                     <Settings2 /> Configurações da unidade
                   </SidebarMenuButton>
                   <SidebarMenuSub>
                     <SidebarMenuSubItem>
                       <SidebarMenuSubButton
+                        className="rounded-lg transition-all duration-300 hover:translate-x-0.5 data-[active=true]:bg-white/10 data-[active=true]:text-lavoura-gold"
                         asChild
                         isActive={pathname === "/configuracoes/identificacao"}
                       >
@@ -114,6 +157,7 @@ export function AppShell() {
                     </SidebarMenuSubItem>
                     <SidebarMenuSubItem>
                       <SidebarMenuSubButton
+                        className="rounded-lg transition-all duration-300 hover:translate-x-0.5 data-[active=true]:bg-white/10 data-[active=true]:text-lavoura-gold"
                         asChild
                         isActive={pathname === "/configuracoes/endereco"}
                       >
@@ -121,12 +165,17 @@ export function AppShell() {
                       </SidebarMenuSubButton>
                     </SidebarMenuSubItem>
                     <SidebarMenuSubItem>
-                      <SidebarMenuSubButton asChild isActive={pathname === "/admin-precos"}>
+                      <SidebarMenuSubButton
+                        className="rounded-lg transition-all duration-300 hover:translate-x-0.5 data-[active=true]:bg-white/10 data-[active=true]:text-lavoura-gold"
+                        asChild
+                        isActive={pathname === "/admin-precos"}
+                      >
                         <Link to="/admin-precos">Preços</Link>
                       </SidebarMenuSubButton>
                     </SidebarMenuSubItem>
                     <SidebarMenuSubItem>
                       <SidebarMenuSubButton
+                        className="rounded-lg transition-all duration-300 hover:translate-x-0.5 data-[active=true]:bg-white/10 data-[active=true]:text-lavoura-gold"
                         asChild
                         isActive={pathname === "/configuracoes/convites"}
                       >
@@ -139,10 +188,13 @@ export function AppShell() {
             </SidebarGroupContent>
           </SidebarGroup>
         </SidebarContent>
-        <SidebarFooter>
+        <SidebarFooter className="relative z-10 pb-4">
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton onClick={sair}>
+              <SidebarMenuButton
+                className={`${ITEM_MENU} text-sidebar-foreground/70 hover:text-sidebar-foreground`}
+                onClick={sair}
+              >
                 <LogOut /> Sair
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -150,8 +202,8 @@ export function AppShell() {
         </SidebarFooter>
         <SidebarRail />
       </Sidebar>
-      <SidebarInset>
-        <Outlet />
+      <SidebarInset className="min-w-0">
+        <ConteudoAnimado />
       </SidebarInset>
     </SidebarProvider>
   );

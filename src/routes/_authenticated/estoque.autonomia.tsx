@@ -66,7 +66,17 @@ function AutonomiaPage() {
   const [janelaDias, setJanelaDias] = useState<7 | 14>(7);
 
   if (atendente.isLoading) {
-    return <main className="p-8 text-center text-sm text-muted-foreground">Carregando…</main>;
+    return (
+      <main className="grid min-h-[60vh] place-items-center p-8 text-sm text-muted-foreground">
+        <span className="flex items-center gap-2.5">
+          <span className="relative flex size-2.5">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-lavoura-terracotta opacity-75" />
+            <span className="relative inline-flex size-2.5 rounded-full bg-lavoura-terracotta" />
+          </span>
+          Carregando…
+        </span>
+      </main>
+    );
   }
   if (!atendente.data) {
     return (
@@ -80,7 +90,7 @@ function AutonomiaPage() {
   }
 
   return (
-    <main className="mx-auto max-w-2xl space-y-5 px-5 py-8">
+    <main className="stagger-children mx-auto max-w-2xl space-y-5 px-5 py-8">
       <div className="flex items-center justify-between">
         <PaginaHeader titulo="Autonomia e alertas" />
         <Link to="/estoque" className="text-sm font-medium underline">
@@ -97,7 +107,7 @@ function AutonomiaPage() {
             onClick={() => setJanelaDias(n)}
             className={`rounded-full border px-3 py-1 font-medium transition ${
               janelaDias === n
-                ? "border-accent bg-accent/10 text-accent-foreground"
+                ? "border-lavoura-terracotta bg-lavoura-terracotta text-lavoura-cream shadow-[0_4px_12px_hsl(16_65%_48%/0.3)]"
                 : "bg-card hover:bg-secondary"
             }`}
           >
