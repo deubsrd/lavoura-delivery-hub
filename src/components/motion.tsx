@@ -529,3 +529,51 @@ export function VideoNaTela({
     />
   );
 }
+
+/* ── Parallax: desloca o conteúdo conforme a rolagem (velocidade ±) ── */
+export function Parallax({
+  children,
+  velocidade = 0.1,
+  limite = 36,
+  className,
+}: {
+  children: ReactNode;
+  velocidade?: number | undefined;
+  /** deslocamento máximo, em px */
+  limite?: number | undefined;
+  className?: string | undefined;
+}) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [y, setY] = useState(0);
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    const atualizar = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const el = ref.current;
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        const centro = r.top + r.height / 2 - window.innerHeight / 2;
+        // limita o deslocamento para o elemento nunca sair do lugar
+        setY(Math.max(-limite, Math.min(limite, -centro * velocidade)));
+      });
+    };
+    atualizar();
+    window.addEventListener("scroll", atualizar, { passive: true });
+    window.addEventListener("resize", atualizar);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", atualizar);
+      window.removeEventListener("resize", atualizar);
+    };
+  }, [velocidade, limite]);
+  return (
+    <div ref={ref} className={className}>
+      <div style={{ transform: `translate3d(0, ${y.toFixed(1)}px, 0)`, willChange: "transform" }}>
+        {children}
+      </div>
+    </div>
+  );
+}

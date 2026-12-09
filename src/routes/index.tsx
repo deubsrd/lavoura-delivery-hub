@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowRight,
+  Check,
   Clock,
   Gift,
   Truck,
@@ -18,6 +19,7 @@ import {
   MaskWords,
   Marquee,
   OndaDivisoria,
+  Parallax,
   Reveal,
   ScrollProgress,
   VideoNaTela,
@@ -72,10 +74,10 @@ function PalavraRotativa({ alinhamento = "" }: { alinhamento?: string }) {
 }
 
 /** Reel em um celular, com botão para ligar o som. */
-function CelularReel() {
+function CelularReel({ className = "max-w-[300px]" }: { className?: string }) {
   const [mudo, setMudo] = useState(true);
   return (
-    <div className="relative mx-auto w-full max-w-[300px]">
+    <div className={`relative mx-auto w-full ${className}`}>
       <div
         aria-hidden
         className="absolute -inset-4 rotate-[-4deg] rounded-[3rem] bg-lavoura-terracotta/90 shadow-[0_8px_0_#b85f33]"
@@ -104,33 +106,6 @@ function CelularReel() {
         </div>
       </div>
     </div>
-  );
-}
-
-/** Card de foto/vídeo com legenda, borda branca e leve inclinação. */
-function CardMidia({
-  children,
-  legenda,
-  inclinacao,
-  className = "",
-}: {
-  children: ReactNode;
-  legenda: string;
-  inclinacao: string;
-  className?: string;
-}) {
-  return (
-    <figure
-      className={`group relative overflow-hidden rounded-[1.75rem] border-[5px] border-white bg-lavoura-sand shadow-[0_18px_40px_rgba(26,36,32,0.18)] transition-transform duration-500 hover:rotate-0 hover:-translate-y-1 ${inclinacao} ${className}`}
-    >
-      <div className="h-full w-full transition-transform duration-700 ease-out group-hover:scale-105">
-        {children}
-      </div>
-      <figcaption className="card-dark-glass absolute bottom-3 left-3 flex items-center gap-2 px-3 py-2 text-xs font-extrabold tracking-wide text-white uppercase">
-        <span className="size-2 rounded-full bg-lavoura-terracotta" />
-        {legenda}
-      </figcaption>
-    </figure>
   );
 }
 
@@ -204,21 +179,13 @@ function Index() {
         <FundoLavoura bolhas={18} />
 
         <div
-          className={`relative z-10 mx-auto w-full max-w-6xl px-5 pt-12 pb-24 sm:pt-16 sm:pb-32 md:px-8 ${
-            temMidia ? "grid items-center gap-12 md:grid-cols-12" : ""
-          }`}
+          className={`relative z-10 mx-auto w-full max-w-6xl px-5 pt-12 pb-24 sm:pt-16 sm:pb-32 md:px-8 ${"grid items-center gap-12 md:grid-cols-12"}`}
         >
-          <div
-            className={
-              temMidia ? "text-center md:col-span-7 md:text-left" : "mx-auto max-w-2xl text-center"
-            }
-          >
+          <div className={"text-center md:col-span-7 md:text-left"}>
             <img
               src="/lavoura-logo-branco.svg"
               alt="Lavoura Lavanderia Autosserviço"
-              className={`enter-up h-12 w-auto transition-transform duration-300 hover:scale-105 sm:h-14 ${
-                temMidia ? "mx-auto md:mx-0" : "mx-auto"
-              }`}
+              className={`enter-up h-12 w-auto transition-transform duration-300 hover:scale-105 sm:h-14 ${"mx-auto md:mx-0"}`}
             />
 
             <div className="enter-up kicker mt-9" style={{ animationDelay: "0.08s" }}>
@@ -231,15 +198,15 @@ function Index() {
               </span>
             </div>
 
-            <h1 className="ttl mt-7 text-[clamp(44px,11vw,92px)]">
+            <h1 className="ttl mt-7 text-[clamp(44px,11vw,92px)] md:text-[clamp(48px,6vw,84px)]">
               <span className="tarja">
                 <MaskWords texto="Sua roupa" atraso={0.3} />
               </span>
-              <PalavraRotativa alinhamento={temMidia ? "md:items-start" : ""} />
+              <PalavraRotativa alinhamento="md:items-start" />
             </h1>
 
             <p
-              className="enter-up mx-auto mt-6 max-w-xl text-[clamp(17px,1.7vw,21px)] text-primary-foreground/85"
+              className="enter-up mx-auto mt-6 max-w-xl text-[clamp(17px,1.7vw,21px)] text-primary-foreground/85 md:mx-0"
               style={{ animationDelay: "0.55s" }}
             >
               Faça seu pedido em{" "}
@@ -248,9 +215,7 @@ function Index() {
             </p>
 
             <div
-              className={`enter-up mt-9 flex flex-wrap items-center gap-4 ${
-                temMidia ? "justify-center md:justify-start" : "justify-center"
-              }`}
+              className={`enter-up mt-9 flex flex-wrap items-center gap-4 ${"justify-center md:justify-start"}`}
               style={{ animationDelay: "0.7s" }}
             >
               <Magnetico>
@@ -305,7 +270,30 @@ function Index() {
                 </div>
               </div>
             </div>
-          ) : null}
+          ) : (
+            <div className="enter-right relative md:col-span-5" style={{ animationDelay: "0.35s" }}>
+              <CelularReel className="max-w-[230px] sm:max-w-[270px]" />
+              {/* Foto "flutuando" ao lado do celular */}
+              <div
+                className="float-slow absolute bottom-10 -left-2 w-28 sm:-left-6 sm:w-36"
+                style={{ animationDelay: "-3s" }}
+              >
+                <div className="rotate-[-8deg] overflow-hidden rounded-2xl border-4 border-white shadow-[0_14px_30px_rgba(0,0,0,0.4)]">
+                  <img
+                    src="/delivery/pacotes-presente.jpg"
+                    alt="Pacote de roupa limpa com laço verde e bombom"
+                    className="aspect-square w-full object-cover object-[45%_55%]"
+                  />
+                </div>
+                <span className="absolute -bottom-3 left-1/2 -translate-x-1/2 rotate-[-4deg] rounded-full border-2 border-white bg-lavoura-terracotta px-2.5 py-1 text-[10px] font-black tracking-wider whitespace-nowrap text-white uppercase shadow-[0_3px_0_#b85f33]">
+                  Com laço e mimo
+                </span>
+              </div>
+              <span className="wiggle absolute top-6 -right-1 rotate-[8deg] rounded-full border-[3px] border-white bg-lavoura-forest px-3 py-1.5 text-xs font-black tracking-wider text-white uppercase shadow-[0_4px_0_rgba(0,0,0,0.3)] sm:right-2">
+                Hoje mesmo!
+              </span>
+            </div>
+          )}
         </div>
 
         <OndaDivisoria />
@@ -369,130 +357,133 @@ function Index() {
         </ol>
       </section>
 
-      {/* ── Chega assim: fotos e vídeos reais das entregas ───── */}
+      {/* ── Com laço e mimo: colagem de fotos com parallax ───── */}
       <section className="relative overflow-hidden bg-lavoura-sand/60 py-20 sm:py-28">
         <div
           aria-hidden
-          className="pulse-soft absolute -top-20 -left-20 h-80 w-80 rounded-full bg-lavoura-sky/10 blur-[100px]"
+          className="pulse-soft absolute -top-20 -right-20 h-80 w-80 rounded-full bg-lavoura-sky/10 blur-[100px]"
         />
-        <div className="relative mx-auto max-w-6xl px-5 md:px-8">
-          <div className="text-center">
+        <div className="relative mx-auto grid max-w-6xl items-center gap-16 px-5 md:grid-cols-2 md:gap-12 md:px-8">
+          <Reveal direcao="right" className="relative mx-auto w-full max-w-[440px] pb-16 md:pb-10">
+            <Parallax velocidade={0.06}>
+              <div className="rotate-[-3deg] overflow-hidden rounded-[2rem] border-[6px] border-white shadow-[0_24px_50px_rgba(26,36,32,0.22)]">
+                <img
+                  src="/delivery/pacotes-presente.jpg"
+                  alt="Pacotes de roupa limpa embalados com laço verde, tag da Lavoura e bombom"
+                  loading="lazy"
+                  className="aspect-[4/5] w-full object-cover object-[50%_60%] transition-transform duration-700 hover:scale-105"
+                />
+              </div>
+            </Parallax>
+            <Parallax velocidade={-0.1} className="absolute -right-3 bottom-0 w-[58%] sm:-right-8">
+              <div className="rotate-[5deg] overflow-hidden rounded-[1.5rem] border-[6px] border-white shadow-[0_20px_40px_rgba(26,36,32,0.28)]">
+                <img
+                  src="/delivery/pacote-dobrado.jpg"
+                  alt="Pacote de roupas dobradas e embaladas em plástico, pronto para entrega"
+                  loading="lazy"
+                  className="aspect-square w-full object-cover object-[50%_45%]"
+                />
+              </div>
+            </Parallax>
+            <span className="spin-slow absolute -top-6 -left-4 grid size-24 place-items-center rounded-full border-[3px] border-white bg-lavoura-terracotta text-center text-[11px] leading-tight font-black tracking-wide text-white uppercase shadow-[0_6px_0_#b85f33]">
+              <span className="rotate-[-12deg]">
+                Mimo em
+                <br />
+                cada pedido
+              </span>
+            </span>
+          </Reveal>
+
+          <div className="text-center md:text-left">
             <Reveal>
               <span className="kicker" style={{ color: "#2f86b8" }}>
                 Do jeito que chega
               </span>
             </Reveal>
             <Reveal atraso={0.08}>
-              <h2 className="ttl mt-4 text-[clamp(34px,6.2vw,64px)]">
-                <span className="tarja">Chega assim</span>
+              <h2 className="ttl mt-4 text-[clamp(34px,5.6vw,60px)]">
+                <span className="tarja">Com laço</span>
                 <br />
-                <span className="imp">na sua porta!</span>
+                <span className="imp">e mimo!</span>
               </h2>
             </Reveal>
             <Reveal atraso={0.16}>
-              <p className="mx-auto mt-4 max-w-md text-muted-foreground">
-                Roupa lavada, seca, dobrada e embalada, com laço e um mimo em cada pedido.
+              <p className="mx-auto mt-5 max-w-md text-muted-foreground md:mx-0">
+                Sua roupa volta para casa cheirosa, dobrada e embalada com carinho, pronta para ir
+                direto para o armário.
               </p>
             </Reveal>
-          </div>
-
-          <div className="mt-14 grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
-            <Reveal direcao="right" className="lg:col-span-5">
-              <CelularReel />
+            <ul className="mx-auto mt-7 grid max-w-md grid-cols-2 gap-3 md:mx-0">
+              {["Lavada", "Seca", "Dobrada", "Embalada com laço"].map((item, i) => (
+                <Reveal as="li" key={item} atraso={0.2 + i * 0.08} direcao="left">
+                  <span className="flex items-center gap-2.5 rounded-2xl border-2 border-white bg-white/80 px-3 py-2.5 text-sm font-extrabold shadow-card">
+                    <span className="grid size-6 shrink-0 place-items-center rounded-full bg-lavoura-terracotta text-white">
+                      <Check className="size-3.5" strokeWidth={3} />
+                    </span>
+                    {item}
+                  </span>
+                </Reveal>
+              ))}
+            </ul>
+            <Reveal atraso={0.5} className="mt-9">
+              <Link
+                to="/$slug/pedido"
+                params={{ slug: SLUG_UNIDADE_HOME }}
+                className="btn-lavoura btn-lavoura-lg group"
+              >
+                <Gift className="size-5" /> Quero receber assim
+                <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
+              </Link>
             </Reveal>
-
-            <div className="grid grid-cols-2 gap-4 sm:gap-5 lg:col-span-7">
-              <Reveal atraso={0.05} direcao="up">
-                <CardMidia
-                  legenda="Laço e mimo"
-                  inclinacao="-rotate-[1.5deg]"
-                  className="aspect-[4/5]"
-                >
-                  <img
-                    src="/delivery/pacotes-presente.jpg"
-                    alt="Pacotes de roupa limpa embalados com laço verde, tag da Lavoura e bombom"
-                    loading="lazy"
-                    className="h-full w-full object-cover object-[50%_60%]"
-                  />
-                </CardMidia>
-              </Reveal>
-              <Reveal atraso={0.15} direcao="up">
-                <CardMidia
-                  legenda="Pronta pra guardar"
-                  inclinacao="rotate-[1.5deg]"
-                  className="aspect-[4/5]"
-                >
-                  <VideoNaTela
-                    src="/delivery/pacotes-laco.mp4"
-                    poster="/delivery/pacotes-laco-poster.jpg"
-                    className="h-full w-full object-cover"
-                  />
-                </CardMidia>
-              </Reveal>
-              <Reveal atraso={0.25} direcao="up" className="col-span-2">
-                <CardMidia
-                  legenda="Dobrada e embalada"
-                  inclinacao="rotate-[-0.5deg]"
-                  className="aspect-[2/1]"
-                >
-                  <img
-                    src="/delivery/pacote-dobrado.jpg"
-                    alt="Pacote de roupas dobradas e embaladas em plástico, pronto para entrega"
-                    loading="lazy"
-                    className="h-full w-full object-cover object-[50%_45%]"
-                  />
-                </CardMidia>
-              </Reveal>
-            </div>
           </div>
-
-          <Reveal className="mt-12 text-center">
-            <Link
-              to="/$slug/pedido"
-              params={{ slug: SLUG_UNIDADE_HOME }}
-              className="btn-lavoura btn-lavoura-lg group"
-            >
-              <Gift className="size-5" /> Quero receber assim
-              <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
-            </Link>
-          </Reveal>
         </div>
       </section>
 
       {/* ── Chamada final ──────────────────────────────────── */}
       <section className="px-5 pt-20 pb-16 md:px-8">
         <Reveal direcao="scale" className="mx-auto max-w-6xl">
-          <div className="relative overflow-hidden rounded-[2rem] px-6 py-14 text-center text-primary-foreground sm:px-12 sm:py-20">
+          <div className="relative overflow-hidden rounded-[2rem] px-6 py-14 text-center text-primary-foreground sm:px-12 sm:py-16 md:text-left">
             <FundoLavoura bolhas={10} tambor={false} />
             <VideoNaTela
               src="/delivery/pacotes-laco.mp4"
               poster="/delivery/pacotes-laco-poster.jpg"
-              className="absolute inset-0 h-full w-full object-cover opacity-25 mix-blend-luminosity"
+              className="absolute inset-0 h-full w-full object-cover opacity-20 mix-blend-luminosity"
             />
             <div
               aria-hidden
               className="absolute inset-0 bg-gradient-to-t from-lavoura-night via-lavoura-night/60 to-lavoura-night/30"
             />
             <DrumRing className="absolute -bottom-48 -left-40 z-[1] h-[28rem] w-[28rem] opacity-50" />
-            <div className="relative z-10">
-              <h2 className="ttl text-[clamp(32px,6vw,60px)]">
-                <span className="tarja">Hoje é dia de</span>
-                <br />
-                <span className="imp">não lavar roupa!</span>
-              </h2>
-              <p className="mx-auto mt-4 max-w-md text-primary-foreground/75">
-                Peça agora e acompanhe o prazo de retorno direto na confirmação.
-              </p>
-              <Magnetico className="mt-8">
-                <Link
-                  to="/$slug/pedido"
-                  params={{ slug: SLUG_UNIDADE_HOME }}
-                  className="btn-lavoura btn-lavoura-lg group"
-                >
-                  <Truck className="size-5" /> Fazer meu pedido
-                  <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
-                </Link>
-              </Magnetico>
+            <div className="relative z-10 grid items-center gap-10 md:grid-cols-[1fr_auto]">
+              <div>
+                <h2 className="ttl text-[clamp(32px,5.4vw,58px)]">
+                  <span className="tarja">Hoje é dia de</span>
+                  <br />
+                  <span className="imp">não lavar roupa!</span>
+                </h2>
+                <p className="mx-auto mt-4 max-w-md text-primary-foreground/75 md:mx-0">
+                  Peça agora e acompanhe o prazo de retorno direto na confirmação.
+                </p>
+                <Magnetico className="mt-8">
+                  <Link
+                    to="/$slug/pedido"
+                    params={{ slug: SLUG_UNIDADE_HOME }}
+                    className="btn-lavoura btn-lavoura-lg group"
+                  >
+                    <Truck className="size-5" /> Fazer meu pedido
+                    <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
+                  </Link>
+                </Magnetico>
+              </div>
+              <Parallax velocidade={0.05} className="mx-auto w-48 sm:w-56">
+                <div className="rotate-[4deg] overflow-hidden rounded-[1.75rem] border-[5px] border-white shadow-[0_24px_50px_rgba(0,0,0,0.45)]">
+                  <VideoNaTela
+                    src="/delivery/pacotes-laco.mp4"
+                    poster="/delivery/pacotes-laco-poster.jpg"
+                    className="aspect-[4/5] w-full object-cover"
+                  />
+                </div>
+              </Parallax>
             </div>
           </div>
         </Reveal>
