@@ -66,7 +66,7 @@ export const Route = createFileRoute("/$slug/pedido")({
       ],
     };
   },
-  component: PedidoChatPage,
+  component: PaginaPedido,
   errorComponent: () => (
     <Aviso titulo="Não conseguimos carregar esta unidade" texto="Tente novamente em instantes." />
   ),
@@ -159,6 +159,19 @@ let contadorMensagem = 0;
 function proximoId(): string {
   contadorMensagem += 1;
   return `m${contadorMensagem}`;
+}
+
+function PaginaPedido() {
+  const { unidade } = Route.useLoaderData();
+  if (unidade.delivery_ativo === false) {
+    return (
+      <Aviso
+        titulo="Delivery pausado"
+        texto={`O delivery da ${unidade.nome} está pausado no momento. Você ainda pode lavar na unidade, que fica aberta para autosserviço.`}
+      />
+    );
+  }
+  return <PedidoChatPage />;
 }
 
 function PedidoChatPage() {

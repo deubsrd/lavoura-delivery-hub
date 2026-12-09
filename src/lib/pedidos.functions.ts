@@ -31,6 +31,8 @@ export type UnidadePublica = {
   // (a unidade pode nunca ter configurado uma mídia) — só ficam null.
   midia_propaganda_url: string | null;
   midia_propaganda_tipo: "imagem" | "video" | null;
+  /** Liga/desliga feito no Sistema da Franquia (false = delivery pausado) */
+  delivery_ativo?: boolean;
 };
 
 export const getUnidadeBySlug = createServerFn({ method: "GET" })
@@ -48,6 +50,11 @@ export const getUnidadeBySlug = createServerFn({ method: "GET" })
       .eq("slug", data.slug)
       .maybeSingle();
     if (error) throw new Error(error.message);
+    if (unidade) {
+      // Se a função ainda não existir no banco, o delivery segue ligado.
+      const { data: ativo, error: errAtivo } = await supabase.rpc("delivery_ativo_por_slug" as never, { _slug: data.slug } as never);
+      (unidade as UnidadePublica).delivery_ativo = errAtivo ? true : ativo !== false;
+    }
     // As colunas da view unidades_publico são espelhos diretos de colunas
     // NOT NULL em unidades; o gerador de tipos do Supabase marca colunas de
     // view como nullable de forma genérica, mas na prática nunca são —
