@@ -173,12 +173,6 @@ function SecaoDashboard() {
         .filter((p) => p.data_pedido >= inicio.toISOString() && p.data_pedido <= fim.toISOString())
         .reduce((soma, p) => soma + (p.valor_total ?? 0), 0);
     }
-    // Soma só a taxa de delivery (valor_delivery) dos pedidos não cancelados.
-    function somaTaxaDelivery(inicio: Date, fim: Date): number {
-      return naoCancelados
-        .filter((p) => p.data_pedido >= inicio.toISOString() && p.data_pedido <= fim.toISOString())
-        .reduce((soma, p) => soma + (p.valor_delivery ?? 0), 0);
-    }
     function contaPedidos(inicio: Date, fim: Date): number {
       return naoCancelados.filter(
         (p) => p.data_pedido >= inicio.toISOString() && p.data_pedido <= fim.toISOString(),
@@ -234,13 +228,6 @@ function SecaoDashboard() {
 
     const vendasMes = somaVendas(inicioMes, fimHoje);
     const vendasMesAnterior = somaVendas(inicioMesAnterior, fimMesAnteriorComparavel);
-
-    const taxaHoje = somaTaxaDelivery(inicioHoje, fimHoje);
-    const taxaOntem = somaTaxaDelivery(inicioOntem, fimOntem);
-    const taxaSemana = somaTaxaDelivery(inicioSemana, fimHoje);
-    const taxaSemanaAnterior = somaTaxaDelivery(inicioSemanaAnterior, fimSemanaAnteriorComparavel);
-    const taxaMes = somaTaxaDelivery(inicioMes, fimHoje);
-    const taxaMesAnterior = somaTaxaDelivery(inicioMesAnterior, fimMesAnteriorComparavel);
 
     const pedidosMes = contaPedidos(inicioMes, fimHoje);
     const pedidosMesAnterior = contaPedidos(inicioMesAnterior, fimMesAnteriorComparavel);
@@ -299,11 +286,6 @@ function SecaoDashboard() {
       clientesRecorrentes: {
         valor: clientesRecorrentesMes,
         variacao: variacaoPercentual(clientesRecorrentesMes, clientesRecorrentesMesAnterior),
-      },
-      taxaDelivery: {
-        hoje: { valor: taxaHoje, variacao: variacaoPercentual(taxaHoje, taxaOntem) },
-        semana: { valor: taxaSemana, variacao: variacaoPercentual(taxaSemana, taxaSemanaAnterior) },
-        mes: { valor: taxaMes, variacao: variacaoPercentual(taxaMes, taxaMesAnterior) },
       },
       kmEsteMes,
       taxaCancelamentoEsteMes,
@@ -413,35 +395,7 @@ function SecaoDashboard() {
             />
           </div>
 
-          <section className="space-y-3">
-            <h2 className="flex items-center gap-2 text-base font-black tracking-wide uppercase">
-              <Truck className="size-5 text-lavoura-terracotta" />
-              Taxa de delivery arrecadada
-            </h2>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              <StatTile
-                rotulo="Taxa de delivery hoje"
-                numero={metricas.taxaDelivery.hoje.valor}
-                formatar={formatarMoeda}
-                indice={0}
-                variacao={metricas.taxaDelivery.hoje.variacao}
-              />
-              <StatTile
-                rotulo="Taxa de delivery na semana"
-                numero={metricas.taxaDelivery.semana.valor}
-                formatar={formatarMoeda}
-                indice={1}
-                variacao={metricas.taxaDelivery.semana.variacao}
-              />
-              <StatTile
-                rotulo="Taxa de delivery no mês"
-                numero={metricas.taxaDelivery.mes.valor}
-                formatar={formatarMoeda}
-                indice={2}
-                variacao={metricas.taxaDelivery.mes.variacao}
-              />
-            </div>
-          </section>
+          <SecaoTaxaDelivery filtroPagamento={filtroPagamento} hoje={hoje} />
 
           <section className="grid grid-cols-2 gap-3 sm:grid-cols-5">
             {(Object.keys(FORMA_PAGAMENTO_LABEL) as FormaPagamento[]).map((f) => (
@@ -510,6 +464,290 @@ function Variacao({ percentual }: { percentual: number | null }) {
   );
 }
 
+type PeriodoTaxa = "hoje" | "ontem" | "semana" | "mes" | "mes_anterior" | "personalizado";
+
+const PERIODOS_TAXA: { id: PeriodoTaxa; rotulo: string }[] = [
+  { id: "hoje", rotulo: "Hoje" },
+  { id: "ontem", rotulo: "Ontem" },
+  { id: "semana", rotulo: "Esta semana" },
+  { id: "mes", rotulo: "Este mês" },
+  { id: "mes_anterior", rotulo: "Mês anterior" },
+  { id: "personalizado", rotulo: "Personalizado" },
+];
+
+/** "2026-12-08" → Date local (início ou fim do dia). */
+function dataLocal(iso: string, fimDoDia = false): Date | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!m) return null;
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  if (fimDoDia) d.setHours(23, 59, 59, 999);
+  return d;
+}
+
+function isoDia(d: Date): string {
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+const diaCurto = (d: Date) => d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+
+/**
+ * Intervalo escolhido + intervalo anterior usado na comparação.
+ * Hoje/semana/mês comparam com o mesmo trecho do período anterior (igual
+ * aos cards de vendas); ontem, mês anterior e personalizado comparam com o
+ * período imediatamente antes, de mesmo tamanho.
+ */
+function intervalosTaxa(
+  periodo: PeriodoTaxa,
+  hoje: Date,
+  de: string,
+  ate: string,
+): { inicio: Date; fim: Date; inicioAnt: Date; fimAnt: Date; rotuloAnt: string } | null {
+  const inicioHoje = inicioDoDia(hoje);
+  const dia = 86400000;
+  if (periodo === "hoje") {
+    return {
+      inicio: inicioHoje,
+      fim: hoje,
+      inicioAnt: new Date(inicioHoje.getTime() - dia),
+      fimAnt: fimDoDiaAntes(inicioHoje),
+      rotuloAnt: "vs ontem",
+    };
+  }
+  if (periodo === "ontem") {
+    const inicio = new Date(inicioHoje.getTime() - dia);
+    return {
+      inicio,
+      fim: fimDoDiaAntes(inicioHoje),
+      inicioAnt: new Date(inicio.getTime() - dia),
+      fimAnt: fimDoDiaAntes(inicio),
+      rotuloAnt: "vs anteontem",
+    };
+  }
+  if (periodo === "semana") {
+    const inicio = inicioDaSemana(hoje);
+    const inicioAnt = new Date(inicio.getTime() - 7 * dia);
+    return {
+      inicio,
+      fim: hoje,
+      inicioAnt,
+      fimAnt: new Date(inicioAnt.getTime() + (hoje.getTime() - inicio.getTime())),
+      rotuloAnt: "vs mesmos dias da semana passada",
+    };
+  }
+  if (periodo === "mes") {
+    return {
+      inicio: new Date(hoje.getFullYear(), hoje.getMonth(), 1),
+      fim: hoje,
+      inicioAnt: new Date(hoje.getFullYear(), hoje.getMonth() - 1, 1),
+      fimAnt: mesmoDiaMesAnterior(hoje),
+      rotuloAnt: "vs mesmo trecho do mês passado",
+    };
+  }
+  if (periodo === "mes_anterior") {
+    const inicio = new Date(hoje.getFullYear(), hoje.getMonth() - 1, 1);
+    const inicioMes = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
+    const inicioAnt = new Date(hoje.getFullYear(), hoje.getMonth() - 2, 1);
+    return {
+      inicio,
+      fim: fimDoDiaAntes(inicioMes),
+      inicioAnt,
+      fimAnt: fimDoDiaAntes(inicio),
+      rotuloAnt: "vs mês retrasado",
+    };
+  }
+  const inicio = dataLocal(de);
+  const fim = dataLocal(ate, true);
+  if (!inicio || !fim || fim < inicio) return null;
+  const duracao = fim.getTime() - inicio.getTime();
+  const fimAnt = new Date(inicio.getTime() - 1);
+  return {
+    inicio,
+    fim,
+    inicioAnt: new Date(fimAnt.getTime() - duracao),
+    fimAnt,
+    rotuloAnt: "vs período anterior de mesmo tamanho",
+  };
+}
+
+type PedidoTaxa = {
+  data_pedido: string;
+  status: string;
+  valor_delivery: number | null;
+  cancelamento_teste: boolean;
+  forma_pagamento: string | null;
+};
+
+/** Bloco "Taxa de delivery arrecadada" com seletor de período. */
+function SecaoTaxaDelivery({
+  filtroPagamento,
+  hoje,
+}: {
+  filtroPagamento: FiltroPagamento;
+  hoje: Date;
+}) {
+  const [periodo, setPeriodo] = useState<PeriodoTaxa>("mes");
+  const [de, setDe] = useState(() => isoDia(new Date(hoje.getFullYear(), hoje.getMonth(), 1)));
+  const [ate, setAte] = useState(() => isoDia(hoje));
+
+  const intervalo = useMemo(() => intervalosTaxa(periodo, hoje, de, ate), [periodo, hoje, de, ate]);
+
+  const pedidos = useQuery({
+    queryKey: [
+      "dashboard-taxa-delivery",
+      intervalo?.inicioAnt.toISOString() ?? "",
+      intervalo?.fim.toISOString() ?? "",
+    ],
+    enabled: intervalo !== null,
+    queryFn: async () => {
+      if (!intervalo) return [];
+      const { data, error } = await supabase
+        .from("pedidos_delivery")
+        .select("data_pedido, status, valor_delivery, cancelamento_teste, forma_pagamento")
+        .gte("data_pedido", intervalo.inicioAnt.toISOString())
+        .lte("data_pedido", intervalo.fim.toISOString());
+      if (error) throw error;
+      return (data ?? []) as PedidoTaxa[];
+    },
+  });
+
+  const resumo = useMemo(() => {
+    if (!intervalo) return null;
+    const validos = (pedidos.data ?? []).filter(
+      (p) =>
+        !p.cancelamento_teste &&
+        p.status !== "cancelado" &&
+        passaFiltroPagamento(p.forma_pagamento, filtroPagamento),
+    );
+    const noIntervalo = (ini: Date, fim: Date) =>
+      validos.filter(
+        (p) => p.data_pedido >= ini.toISOString() && p.data_pedido <= fim.toISOString(),
+      );
+    const atuais = noIntervalo(intervalo.inicio, intervalo.fim);
+    const anteriores = noIntervalo(intervalo.inicioAnt, intervalo.fimAnt);
+    const total = atuais.reduce((s, p) => s + (p.valor_delivery ?? 0), 0);
+    const totalAnt = anteriores.reduce((s, p) => s + (p.valor_delivery ?? 0), 0);
+    const comTaxa = atuais.filter((p) => (p.valor_delivery ?? 0) > 0).length;
+    const comTaxaAnt = anteriores.filter((p) => (p.valor_delivery ?? 0) > 0).length;
+    const media = comTaxa > 0 ? total / comTaxa : 0;
+    const mediaAnt = comTaxaAnt > 0 ? totalAnt / comTaxaAnt : 0;
+    return {
+      total: { valor: total, variacao: variacaoPercentual(total, totalAnt) },
+      comTaxa: { valor: comTaxa, variacao: variacaoPercentual(comTaxa, comTaxaAnt) },
+      media: { valor: media, variacao: variacaoPercentual(media, mediaAnt) },
+    };
+  }, [pedidos.data, intervalo, filtroPagamento]);
+
+  const rotuloIntervalo = intervalo
+    ? isoDia(intervalo.inicio) === isoDia(intervalo.fim)
+      ? diaCurto(intervalo.inicio)
+      : `${diaCurto(intervalo.inicio)} a ${diaCurto(intervalo.fim)}`
+    : "";
+
+  return (
+    <section className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="flex items-center gap-2 text-base font-black tracking-wide uppercase">
+          <Truck className="size-5 text-lavoura-terracotta" />
+          Taxa de delivery arrecadada
+          {rotuloIntervalo ? (
+            <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-bold tracking-normal text-muted-foreground normal-case">
+              {rotuloIntervalo}
+            </span>
+          ) : null}
+        </h2>
+        <div className="scrollbar-thin -mx-1 flex max-w-full gap-1.5 overflow-x-auto px-1 pb-1">
+          {PERIODOS_TAXA.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => setPeriodo(p.id)}
+              className={`shrink-0 cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-extrabold transition-all duration-300 ${
+                periodo === p.id
+                  ? "border-lavoura-terracotta bg-lavoura-terracotta text-white shadow-[0_3px_0_#b85f33]"
+                  : "border-border bg-card text-muted-foreground hover:-translate-y-0.5 hover:border-lavoura-terracotta/50 hover:text-foreground"
+              }`}
+            >
+              {p.rotulo}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {periodo === "personalizado" ? (
+        <div className="enter-up flex flex-wrap items-end gap-3 rounded-2xl border border-border/60 bg-card/70 px-4 py-3 text-sm">
+          <label className="space-y-1">
+            <span className="block text-xs">De</span>
+            <input
+              type="date"
+              value={de}
+              max={ate}
+              onChange={(e) => setDe(e.target.value)}
+              className="h-9 rounded-xl border-[1.5px] border-input bg-card px-3 text-sm focus:border-lavoura-terracotta focus:ring-[3px] focus:ring-lavoura-terracotta/15 focus:outline-none"
+            />
+          </label>
+          <label className="space-y-1">
+            <span className="block text-xs">Até</span>
+            <input
+              type="date"
+              value={ate}
+              min={de}
+              max={isoDia(hoje)}
+              onChange={(e) => setAte(e.target.value)}
+              className="h-9 rounded-xl border-[1.5px] border-input bg-card px-3 text-sm focus:border-lavoura-terracotta focus:ring-[3px] focus:ring-lavoura-terracotta/15 focus:outline-none"
+            />
+          </label>
+          {!intervalo ? (
+            <p className="pb-2 text-xs text-destructive">
+              A data final precisa ser depois da inicial.
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
+      {pedidos.isError ? (
+        <p className="rounded-2xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
+          Não foi possível carregar a taxa de delivery desse período.
+        </p>
+      ) : pedidos.isLoading || !resumo ? (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="shine h-28 rounded-2xl bg-secondary" />
+          ))}
+        </div>
+      ) : (
+        <div key={`${periodo}-${de}-${ate}`} className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <StatTile
+            rotulo="Total arrecadado"
+            numero={resumo.total.valor}
+            formatar={formatarMoeda}
+            variacao={resumo.total.variacao}
+            rodape={intervalo?.rotuloAnt}
+            destaque
+            indice={0}
+          />
+          <StatTile
+            rotulo="Pedidos com taxa"
+            numero={resumo.comTaxa.valor}
+            formatar={inteiro}
+            variacao={resumo.comTaxa.variacao}
+            rodape={intervalo?.rotuloAnt}
+            indice={1}
+          />
+          <StatTile
+            rotulo="Taxa média por pedido"
+            numero={resumo.media.valor}
+            formatar={formatarMoeda}
+            variacao={resumo.media.variacao}
+            rodape={intervalo?.rotuloAnt}
+            indice={2}
+          />
+        </div>
+      )}
+    </section>
+  );
+}
+
 const inteiro = (n: number) => String(Math.round(n));
 
 function StatTile({
@@ -519,6 +757,7 @@ function StatTile({
   variacao,
   destaque = false,
   indice = 0,
+  rodape,
 }: {
   rotulo: string;
   numero: number;
@@ -526,6 +765,8 @@ function StatTile({
   variacao: number | null;
   destaque?: boolean;
   indice?: number;
+  /** texto da comparação (padrão: "vs período anterior") */
+  rodape?: string | undefined;
 }) {
   return (
     <Reveal atraso={indice * 0.06} className="h-full">
@@ -563,7 +804,7 @@ function StatTile({
         <p
           className={`relative z-10 mt-0.5 text-xs ${destaque ? "text-primary-foreground/60" : "text-muted-foreground"}`}
         >
-          vs período anterior
+          {rodape ?? "vs período anterior"}
         </p>
       </div>
     </Reveal>
