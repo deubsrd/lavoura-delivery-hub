@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import {
   ArrowRight,
   Check,
+  Star,
   Clock,
   Gift,
   Truck,
@@ -109,6 +110,27 @@ function CelularReel({ className = "max-w-[300px]" }: { className?: string }) {
   );
 }
 
+const DEPOIMENTOS = [
+  {
+    src: "/delivery/depoimento-1.jpg",
+    alt: "Cliente no WhatsApp: Excelente serviço, muito satisfeito como sempre",
+    inclinacao: "-rotate-2",
+    deslocamento: "w-full md:w-[60%] md:self-start",
+  },
+  {
+    src: "/delivery/depoimento-3.jpg",
+    alt: "Cliente no WhatsApp: Muito obrigada, vocês me salvaram",
+    inclinacao: "rotate-[1.5deg]",
+    deslocamento: "w-full md:w-[60%] md:self-end",
+  },
+  {
+    src: "/delivery/depoimento-2.jpg",
+    alt: "Cliente no WhatsApp: Vocês estão de parabéns",
+    inclinacao: "-rotate-1",
+    deslocamento: "w-full md:w-[62%] md:self-start md:ml-[8%]",
+  },
+];
+
 const PASSOS = [
   {
     icon: Truck,
@@ -211,7 +233,7 @@ function Index() {
             >
               Faça seu pedido em{" "}
               <b className="font-black text-primary-foreground">menos de um minuto</b> pelo celular.
-              A gente busca, lava, dobra e devolve na sua porta.
+              A gente busca, lava, seca, dobra e devolve na sua porta.
             </p>
 
             <div
@@ -355,6 +377,65 @@ function Index() {
             </Reveal>
           ))}
         </ol>
+      </section>
+
+      {/* ── Depoimentos reais (prints do WhatsApp) ─────────── */}
+      <section className="grain relative overflow-hidden py-20 text-primary-foreground sm:py-28">
+        <FundoLavoura bolhas={12} tambor={false} />
+        <DrumRing className="absolute -top-56 -left-48 z-[1] h-[32rem] w-[32rem] opacity-40" />
+        <div className="relative z-10 mx-auto max-w-6xl px-5 md:px-8">
+          <div className="text-center">
+            <Reveal>
+              <span className="kicker">Direto do WhatsApp</span>
+            </Reveal>
+            <Reveal atraso={0.08}>
+              <h2 className="ttl mt-4 text-[clamp(34px,6vw,62px)]">
+                <span className="tarja">Quem pediu,</span>
+                <br />
+                <span className="imp">aprovou!</span>
+              </h2>
+            </Reveal>
+            <Reveal atraso={0.16}>
+              <div
+                className="mt-5 flex items-center justify-center gap-1.5"
+                aria-label="5 estrelas"
+              >
+                {[0, 1, 2, 3, 4].map((i) => (
+                  <Star
+                    key={i}
+                    className="enter-scale size-6 fill-lavoura-terracotta text-lavoura-terracotta"
+                    style={{ animationDelay: `${0.3 + i * 0.1}s` }}
+                  />
+                ))}
+              </div>
+            </Reveal>
+          </div>
+
+          <div className="mx-auto mt-14 flex max-w-4xl flex-col gap-8 md:gap-7">
+            {DEPOIMENTOS.map((d, i) => (
+              <Reveal key={d.src} atraso={i * 0.12} direcao="up" className={d.deslocamento}>
+                <div className="float-slow" style={{ animationDelay: `${-i * 2.5}s` }}>
+                  <figure
+                    className={`group relative transition-transform duration-500 hover:rotate-0 ${d.inclinacao}`}
+                  >
+                    <span className="absolute -top-3 -left-3 z-10 grid size-10 place-items-center rounded-full border-[3px] border-white bg-lavoura-terracotta text-xl leading-none font-black text-white shadow-[0_4px_0_#b85f33]">
+                      &ldquo;
+                    </span>
+                    <div className="overflow-hidden rounded-[1.5rem] border-[5px] border-white bg-[#0b141a] shadow-[0_24px_50px_rgba(0,0,0,0.45)] transition-transform duration-500 group-hover:-translate-y-1">
+                      <img src={d.src} alt={d.alt} loading="lazy" className="w-full" />
+                    </div>
+                  </figure>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+
+          <Reveal atraso={0.3}>
+            <p className="mt-12 text-center text-sm text-primary-foreground/60">
+              Mensagens reais de clientes do delivery. Números de telefone ocultados.
+            </p>
+          </Reveal>
+        </div>
       </section>
 
       {/* ── Com laço e mimo: colagem de fotos com parallax ───── */}
