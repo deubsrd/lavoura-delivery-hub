@@ -28,7 +28,7 @@ import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import { garantirVinculoAtendente } from "@/lib/atendentes.functions";
-import { maskCpf } from "@/lib/cpf";
+import { isValidCpf, maskCpf } from "@/lib/cpf";
 import {
   criarPedidoBalcao,
   criarPedidoManual,
@@ -1232,7 +1232,7 @@ function EditarPedidoForm({
 }
 
 type DadosPedidoManual = {
-  cpf: string;
+  cpf?: string | undefined;
   nome_completo?: string | undefined;
   telefone?: string | undefined;
   rua: string | null;
@@ -1321,6 +1321,25 @@ function SeletorItemExtra({
   );
 }
 
+/**
+ * CPF é opcional no painel: em branco, o pedido é lançado só com nome e
+ * telefone. Preenchido, tem que ser um CPF válido.
+ */
+function validarCliente(cpf: string, nome: string, telefone: string): boolean {
+  if (cpf.trim()) {
+    if (!isValidCpf(cpf)) {
+      toast.error("CPF inválido. Confira ou deixe em branco para lançar só com o nome.");
+      return false;
+    }
+    return true;
+  }
+  if (nome.trim().length < 3 || telefone.replace(/\D/g, "").length < 10) {
+    toast.error("Sem CPF: informe nome completo e telefone do cliente.");
+    return false;
+  }
+  return true;
+}
+
 function NovoPedidoManualForm({
   onCriar,
 }: {
@@ -1352,18 +1371,15 @@ function NovoPedidoManualForm({
   const precisaEnderecoEntrega = mostrarEntrega && !mesmoEndereco;
 
   async function enviar() {
-    if (!cpf.trim()) {
-      toast.error("Informe o CPF do cliente.");
-      return;
-    }
+    if (!validarCliente(cpf, nome, telefone)) return;
     if (!ehBalcao && (!rua.trim() || !numero.trim() || !bairro.trim() || !horarioLocal)) {
-      toast.error("Preencha CPF, endereço e horário de coleta.");
+      toast.error("Preencha endereço e horário de coleta.");
       return;
     }
     setEnviando(true);
     try {
       await onCriar({
-        cpf: cpf.trim(),
+        cpf: cpf.trim() || undefined,
         nome_completo: nome.trim() || undefined,
         telefone: telefone.trim() || undefined,
         rua: ehBalcao ? null : rua.trim(),
@@ -1391,7 +1407,7 @@ function NovoPedidoManualForm({
   return (
     <div className="space-y-3 text-sm">
       <div className="space-y-1">
-        <Label>CPF do cliente</Label>
+        <Label>CPF do cliente (opcional)</Label>
         <Input
           value={cpf}
           onChange={(e) => setCpf(maskCpf(e.target.value))}
@@ -1399,16 +1415,16 @@ function NovoPedidoManualForm({
         />
         <p className="text-xs text-muted-foreground">
           Se o CPF já for de um cliente cadastrado, nome e telefone abaixo são ignorados — usa os
-          dados já salvos.
+          dados já salvos. Cliente não informou o CPF? Deixe em branco e preencha nome e telefone.
         </p>
       </div>
       <div className="grid grid-cols-2 gap-2">
         <div className="space-y-1">
-          <Label>Nome (cliente novo)</Label>
+          <Label>Nome (cliente novo ou sem CPF)</Label>
           <Input value={nome} onChange={(e) => setNome(e.target.value)} />
         </div>
         <div className="space-y-1">
-          <Label>Telefone (cliente novo)</Label>
+          <Label>Telefone (cliente novo ou sem CPF)</Label>
           <Input value={telefone} onChange={(e) => setTelefone(e.target.value)} />
         </div>
       </div>
@@ -1573,7 +1589,7 @@ function NovoPedidoManualForm({
 }
 
 type DadosPedidoBalcao = {
-  cpf: string;
+  cpf?: string | undefined;
   nome_completo?: string | undefined;
   telefone?: string | undefined;
   quantidade_cestos: number;
@@ -1599,14 +1615,11 @@ function NovoPedidoBalcaoForm({
   const [enviando, setEnviando] = useState(false);
 
   async function enviar() {
-    if (!cpf.trim()) {
-      toast.error("Informe o CPF do cliente.");
-      return;
-    }
+    if (!validarCliente(cpf, nome, telefone)) return;
     setEnviando(true);
     try {
       await onCriar({
-        cpf: cpf.trim(),
+        cpf: cpf.trim() || undefined,
         nome_completo: nome.trim() || undefined,
         telefone: telefone.trim() || undefined,
         quantidade_cestos: cestos,
@@ -1623,7 +1636,7 @@ function NovoPedidoBalcaoForm({
   return (
     <div className="space-y-3 text-sm">
       <div className="space-y-1">
-        <Label>CPF do cliente</Label>
+        <Label>CPF do cliente (opcional)</Label>
         <Input
           value={cpf}
           onChange={(e) => setCpf(maskCpf(e.target.value))}
@@ -1631,16 +1644,16 @@ function NovoPedidoBalcaoForm({
         />
         <p className="text-xs text-muted-foreground">
           Se o CPF já for de um cliente cadastrado, nome e telefone abaixo são ignorados — usa os
-          dados já salvos.
+          dados já salvos. Cliente não informou o CPF? Deixe em branco e preencha nome e telefone.
         </p>
       </div>
       <div className="grid grid-cols-2 gap-2">
         <div className="space-y-1">
-          <Label>Nome (cliente novo)</Label>
+          <Label>Nome (cliente novo ou sem CPF)</Label>
           <Input value={nome} onChange={(e) => setNome(e.target.value)} />
         </div>
         <div className="space-y-1">
-          <Label>Telefone (cliente novo)</Label>
+          <Label>Telefone (cliente novo ou sem CPF)</Label>
           <Input value={telefone} onChange={(e) => setTelefone(e.target.value)} />
         </div>
       </div>

@@ -10,7 +10,7 @@ export type ClienteListado = {
   id: string;
   nome_completo: string;
   telefone: string;
-  cpf: string;
+  cpf: string | null;
   created_at: string;
   total_compras: number;
   ultima_compra: string | null;

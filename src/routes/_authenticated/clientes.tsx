@@ -160,7 +160,7 @@ function paraCsv(linhas: ClienteListado[]): string {
     [
       c.nome_completo,
       maskTelefone(c.telefone),
-      maskCpf(c.cpf),
+      c.cpf ? maskCpf(c.cpf) : "",
       String(c.total_compras),
       formatarData(c.created_at),
       c.ultima_compra ? formatarData(c.ultima_compra) : "",
@@ -280,7 +280,7 @@ function SecaoClientes() {
                   >
                     <td className="px-3 py-2 font-medium">{c.nome_completo}</td>
                     <td className="px-3 py-2 text-muted-foreground">{maskTelefone(c.telefone)}</td>
-                    <td className="px-3 py-2 text-muted-foreground">{maskCpf(c.cpf)}</td>
+                    <td className="px-3 py-2 text-muted-foreground">{c.cpf ? maskCpf(c.cpf) : "—"}</td>
                     <td className="px-3 py-2">{c.total_compras}</td>
                     <td className="px-3 py-2 text-muted-foreground">
                       {formatarData(c.created_at)}

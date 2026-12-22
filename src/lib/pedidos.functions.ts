@@ -20,6 +20,90 @@ const cpfSchema = z
   .trim()
   .refine((v) => isValidCpf(v), "CPF inválido");
 
+/**
+ * CPF opcional pros pedidos lançados pela atendente no painel (balcão e
+ * pedido manual): cliente que não informou o CPF é lançado só com nome e
+ * telefone. Vazio vira undefined; se vier preenchido, tem que ser válido.
+ */
+const cpfOpcionalSchema = z.preprocess(
+  (v) => (typeof v === "string" && v.trim() === "" ? undefined : v ?? undefined),
+  cpfSchema.optional(),
+);
+
+function normalizarNome(nome: string): string {
+  return nome
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+}
+
+/**
+ * Acha ou cria o cliente de um pedido lançado no painel.
+ * - Com CPF: mesmo comportamento de sempre (CPF é a chave dentro da unidade;
+ *   se já existe, nome/telefone informados são ignorados).
+ * - Sem CPF: exige nome e telefone. Reaproveita um cliente sem CPF da mesma
+ *   unidade com o mesmo telefone e o mesmo nome (ignorando maiúsculas e
+ *   acentos), pra não duplicar quem volta sem CPF; senão cria um novo com
+ *   cpf = null (o UNIQUE (unidade_id, cpf) aceita vários nulos).
+ */
+async function obterOuCriarClientePainel(params: {
+  supabaseAdmin: import("@supabase/supabase-js").SupabaseClient;
+  unidadeId: string;
+  cpf?: string | undefined;
+  nomeCompleto?: string | undefined;
+  telefone?: string | undefined;
+}): Promise<{ id: string; nome_completo: string; telefone: string }> {
+  const { supabaseAdmin, unidadeId } = params;
+  const cpf = params.cpf ? soDigitosCpf(params.cpf) : null;
+
+  if (cpf) {
+    const { data: existente } = await supabaseAdmin
+      .from("clientes")
+      .select("id, nome_completo, telefone")
+      .eq("unidade_id", unidadeId)
+      .eq("cpf", cpf)
+      .maybeSingle();
+    if (existente) return existente;
+  }
+
+  if (!params.nomeCompleto || !params.telefone) {
+    throw new Error(
+      cpf
+        ? "Cliente novo: informe nome completo e telefone."
+        : "Sem CPF: informe nome completo e telefone do cliente.",
+    );
+  }
+  const telefone = params.telefone.replace(/\D/g, "");
+
+  if (!cpf) {
+    const { data: candidatos, error: buscaErr } = await supabaseAdmin
+      .from("clientes")
+      .select("id, nome_completo, telefone")
+      .eq("unidade_id", unidadeId)
+      .is("cpf", null)
+      .eq("telefone", telefone);
+    if (buscaErr) throw new Error(buscaErr.message);
+    const nomeAlvo = normalizarNome(params.nomeCompleto);
+    const mesmo = (candidatos ?? []).find((c) => normalizarNome(c.nome_completo) === nomeAlvo);
+    if (mesmo) return mesmo;
+  }
+
+  const { data: novoCliente, error: clienteErr } = await supabaseAdmin
+    .from("clientes")
+    .insert({
+      unidade_id: unidadeId,
+      cpf,
+      nome_completo: params.nomeCompleto,
+      telefone,
+    })
+    .select("id, nome_completo, telefone")
+    .single();
+  if (clienteErr) throw new Error(clienteErr.message);
+  return novoCliente;
+}
+
 export type UnidadePublica = {
   id: string;
   nome: string;
@@ -816,7 +900,7 @@ export const criarPedido = createServerFn({ method: "POST" })
  */
 async function criarPedidoBalcaoInterno(params: {
   unidadeId: string;
-  cpf: string;
+  cpf?: string | undefined;
   nomeCompleto?: string | undefined;
   telefone?: string | undefined;
   quantidadeCestos: number;
@@ -851,31 +935,13 @@ async function criarPedidoBalcaoInterno(params: {
   const agora = new Date();
   const prazo = calcularPrazo(unidade, horarios ?? [], params.quantidadeCestos, agora);
 
-  const cpf = soDigitosCpf(params.cpf);
-  let { data: cliente } = await supabaseAdmin
-    .from("clientes")
-    .select("id, nome_completo, telefone")
-    .eq("unidade_id", unidade.id)
-    .eq("cpf", cpf)
-    .maybeSingle();
-
-  if (!cliente) {
-    if (!params.nomeCompleto || !params.telefone) {
-      throw new Error("Cliente novo: informe nome completo e telefone.");
-    }
-    const { data: novoCliente, error: clienteErr } = await supabaseAdmin
-      .from("clientes")
-      .insert({
-        unidade_id: unidade.id,
-        cpf,
-        nome_completo: params.nomeCompleto,
-        telefone: params.telefone.replace(/\D/g, ""),
-      })
-      .select("id, nome_completo, telefone")
-      .single();
-    if (clienteErr) throw new Error(clienteErr.message);
-    cliente = novoCliente;
-  }
+  const cliente = await obterOuCriarClientePainel({
+    supabaseAdmin,
+    unidadeId: unidade.id,
+    cpf: params.cpf,
+    nomeCompleto: params.nomeCompleto,
+    telefone: params.telefone,
+  });
 
   const valorAtendente = precos.valor_atendente_por_pedido;
 
@@ -935,9 +1001,31 @@ async function criarPedidoBalcaoInterno(params: {
 
 const formaPagamentoSchema = z.enum(["dinheiro", "pix", "cartao", "totem"]);
 
+/** Sem CPF, nome e telefone passam a ser obrigatórios (identificam o cliente). */
+function exigirNomeTelefoneSemCpf(
+  data: { cpf?: string | undefined; nome_completo?: string | undefined; telefone?: string | undefined },
+  ctx: z.RefinementCtx,
+) {
+  if (data.cpf) return;
+  if (!data.nome_completo) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["nome_completo"],
+      message: "Sem CPF: informe o nome completo do cliente",
+    });
+  }
+  if (!data.telefone) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["telefone"],
+      message: "Sem CPF: informe o telefone do cliente",
+    });
+  }
+}
+
 export const pedidoManualSchema = z
   .object({
-    cpf: cpfSchema,
+    cpf: cpfOpcionalSchema,
     nome_completo: z.string().trim().min(3, "Informe o nome completo").max(160).optional(),
     telefone: z
       .string()
@@ -974,6 +1062,7 @@ export const pedidoManualSchema = z
     forma_pagamento: formaPagamentoSchema.optional().nullable(),
   })
   .superRefine((data, ctx) => {
+    exigirNomeTelefoneSemCpf(data, ctx);
     // Balcão: sem endereço, sem horário de coleta — nada mais a validar.
     if (data.tipo_servico === "balcao") return;
 
@@ -1104,31 +1193,13 @@ export const criarPedidoManual = createServerFn({ method: "POST" })
       );
     }
 
-    const cpf = soDigitosCpf(data.cpf);
-    let { data: cliente } = await supabaseAdmin
-      .from("clientes")
-      .select("id, nome_completo, telefone")
-      .eq("unidade_id", unidade.id)
-      .eq("cpf", cpf)
-      .maybeSingle();
-
-    if (!cliente) {
-      if (!data.nome_completo || !data.telefone) {
-        throw new Error("Cliente novo: informe nome completo e telefone.");
-      }
-      const { data: novoCliente, error: clienteErr } = await supabaseAdmin
-        .from("clientes")
-        .insert({
-          unidade_id: unidade.id,
-          cpf,
-          nome_completo: data.nome_completo,
-          telefone: data.telefone.replace(/\D/g, ""),
-        })
-        .select("id, nome_completo, telefone")
-        .single();
-      if (clienteErr) throw new Error(clienteErr.message);
-      cliente = novoCliente;
-    }
+    const cliente = await obterOuCriarClientePainel({
+      supabaseAdmin,
+      unidadeId: unidade.id,
+      cpf: data.cpf,
+      nomeCompleto: data.nome_completo,
+      telefone: data.telefone,
+    });
 
     const enderecoDiferente =
       data.tipo_servico === "busca_e_entrega" && data.mesmo_endereco_entrega === false;
@@ -1227,20 +1298,22 @@ export const criarPedidoManual = createServerFn({ method: "POST" })
     };
   });
 
-export const pedidoBalcaoSchema = z.object({
-  cpf: cpfSchema,
-  nome_completo: z.string().trim().min(3, "Informe o nome completo").max(160).optional(),
-  telefone: z
-    .string()
-    .trim()
-    .refine((v) => v.replace(/\D/g, "").length >= 10, "Telefone inválido")
-    .optional(),
-  quantidade_cestos: z.number().int().min(1).max(50),
-  observacoes: z.string().trim().max(800).optional().nullable(),
-  item_id: z.string().uuid().optional().nullable(),
-  item_quantidade: z.number().int().min(1).max(50).optional().nullable(),
-  forma_pagamento: formaPagamentoSchema.optional().nullable(),
-});
+export const pedidoBalcaoSchema = z
+  .object({
+    cpf: cpfOpcionalSchema,
+    nome_completo: z.string().trim().min(3, "Informe o nome completo").max(160).optional(),
+    telefone: z
+      .string()
+      .trim()
+      .refine((v) => v.replace(/\D/g, "").length >= 10, "Telefone inválido")
+      .optional(),
+    quantidade_cestos: z.number().int().min(1).max(50),
+    observacoes: z.string().trim().max(800).optional().nullable(),
+    item_id: z.string().uuid().optional().nullable(),
+    item_quantidade: z.number().int().min(1).max(50).optional().nullable(),
+    forma_pagamento: formaPagamentoSchema.optional().nullable(),
+  })
+  .superRefine((data, ctx) => exigirNomeTelefoneSemCpf(data, ctx));
 
 /**
  * Registra, pelo painel, um pedido de balcão. Aberto a qualquer atendente,

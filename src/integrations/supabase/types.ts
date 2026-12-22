@@ -50,7 +50,7 @@ export type Database = {
       };
       clientes: {
         Row: {
-          cpf: string;
+          cpf: string | null;
           created_at: string;
           id: string;
           nome_completo: string;
@@ -71,7 +71,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
-          cpf: string;
+          cpf?: string | null;
           created_at?: string;
           id?: string;
           nome_completo: string;
@@ -91,7 +91,7 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
-          cpf?: string;
+          cpf?: string | null;
           created_at?: string;
           id?: string;
           nome_completo?: string;
