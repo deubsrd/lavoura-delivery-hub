@@ -15,6 +15,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { Bubbles, DrumRing } from "@/components/motion";
 import { SolicitarAcesso } from "@/components/solicitar-acesso";
+import { AvisoContagem } from "@/components/aviso-contagem";
 import { contarSolicitacoesPendentes, meuAcesso } from "@/lib/acessos.functions";
 import { useAtendenteAdmin } from "@/hooks/use-atendente-admin";
 import {
@@ -132,6 +133,7 @@ export function AppShell() {
     return (
       <SidebarProvider>
         <SidebarInset className="min-w-0">
+          <AvisoContagem />
           <ConteudoAnimado />
         </SidebarInset>
       </SidebarProvider>
@@ -300,6 +302,7 @@ export function AppShell() {
         <SidebarRail />
       </Sidebar>
       <SidebarInset className="min-w-0">
+        <AvisoContagem />
         <ConteudoAnimado />
       </SidebarInset>
     </SidebarProvider>

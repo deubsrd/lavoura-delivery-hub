@@ -265,36 +265,34 @@ function ContagemDiaria({
     },
   });
 
-  const [quantidades, setQuantidades] = useState<Record<string, number>>({});
-
-  // Pré-preenche cada contador com a contagem de hoje (se já existir) ou a
-  // referência mais recente anterior — só na primeira carga de cada item,
-  // pra não sobrescrever o que a atendente já está digitando.
+  // Contagem às cegas: o campo começa vazio (nada de sugerir o número de
+  // ontem), para a atendente olhar a prateleira de verdade. Só vem preenchido
+  // o que já foi contado hoje.
+  const [quantidades, setQuantidades] = useState<Record<string, number | undefined>>({});
   useEffect(() => {
     if (!lancamentos.data) return;
     setQuantidades((atual) => {
       const proximo = { ...atual };
-      for (const item of itens.data ?? []) {
-        if (item.id in proximo) continue;
-        const doItem = lancamentos.data!.filter((l) => l.item_id === item.id);
-        const deHoje = doItem.find((l) => l.data === hoje);
-        const referencia = doItem.find((l) => l.data !== hoje);
-        proximo[item.id] = deHoje?.quantidade ?? referencia?.quantidade ?? 0;
+      for (const l of lancamentos.data!) {
+        if (l.data === hoje && !(l.item_id in proximo)) proximo[l.item_id] = l.quantidade;
       }
       return proximo;
     });
-  }, [lancamentos.data, itens.data, hoje]);
+  }, [lancamentos.data, hoje]);
 
   const confirmarMutation = useMutation({
     mutationFn: async () => {
-      const linhas = (itens.data ?? []).map((item) => ({
-        item_id: item.id,
-        unidade_id: unidadeId,
-        data: hoje,
-        quantidade: quantidades[item.id] ?? 0,
-        usuario_id: usuarioId,
-        origem: "manual",
-      }));
+      const linhas = (itens.data ?? [])
+        .filter((item) => quantidades[item.id] !== undefined)
+        .map((item) => ({
+          item_id: item.id,
+          unidade_id: unidadeId,
+          data: hoje,
+          quantidade: quantidades[item.id]!,
+          usuario_id: usuarioId,
+          origem: "manual",
+        }));
+      if (!linhas.length) throw new Error("vazio");
       const { error } = await supabase
         .from("lancamentos_diarios")
         .upsert(linhas as never, { onConflict: "item_id,data" });
@@ -304,8 +302,15 @@ function ContagemDiaria({
       toast.success("Contagem do dia salva.");
       queryClient.invalidateQueries({ queryKey: ["lancamentos-recentes"] });
       queryClient.invalidateQueries({ queryKey: ["resumo-autonomia"] });
+      queryClient.invalidateQueries({ queryKey: ["aviso-contagem"] });
+      queryClient.invalidateQueries({ queryKey: ["lista-compras"] });
     },
-    onError: () => toast.error("Não foi possível salvar a contagem. Tente de novo."),
+    onError: (e) =>
+      toast.error(
+        e instanceof Error && e.message === "vazio"
+          ? "Conte pelo menos um item antes de salvar."
+          : "Não foi possível salvar a contagem. Tente de novo.",
+      ),
   });
 
   if (itens.isLoading) {
@@ -331,12 +336,15 @@ function ContagemDiaria({
   const cartao = (item: Item) => {
     const doItem = lancamentosPorItem.get(item.id) ?? [];
     const atualizadoHoje = doItem.some((l) => l.data === hoje);
-    const referencia = doItem.find((l) => l.data !== hoje);
-    const valor = quantidades[item.id] ?? 0;
+    const digitado = quantidades[item.id];
+    const valor = digitado ?? 0;
     // A contagem que está sendo digitada entra no cálculo como a de hoje.
-    const historico = [...doItem.filter((l) => l.data !== hoje), { data: hoje, quantidade: valor }];
+    const anteriores = doItem.filter((l) => l.data !== hoje);
+    const historico =
+      digitado === undefined ? anteriores : [...anteriores, { data: hoje, quantidade: digitado }];
     const consumo = consumoPorDia(historico, item.consumo_diario_estimado);
-    const aut = autonomia(valor, consumo, {
+    // A autonomia só aparece depois de contar: antes disso mostraria o número de ontem.
+    const aut = autonomia(digitado ?? null, consumo, {
       amarelo: item.limite_alerta_amarelo_dias,
       vermelho: item.limite_alerta_vermelho_dias,
     });
@@ -354,16 +362,14 @@ function ContagemDiaria({
             <p className="font-medium">{item.nome}</p>
             {!atualizadoHoje ? (
               <Badge variant="outline" className="text-xs font-normal text-accent">
-                Não atualizado hoje
+                Falta contar
               </Badge>
             ) : null}
           </div>
           <p className="text-xs text-muted-foreground">
             {consumo.porDia != null
               ? `Gasta ${formatarNumero(consumo.porDia)} ${medida}/dia${consumo.origem === "estimado" ? " (estimado)" : ""}`
-              : referencia
-                ? `Última contagem: ${referencia.quantidade} ${medida} · consumo após 2 dias de contagem`
-                : "Consumo aparece após 2 dias de contagem"}
+              : "Consumo aparece após 2 dias de contagem"}
           </p>
           {aut.status !== "sem_dados" ? (
             <span
@@ -383,7 +389,7 @@ function ContagemDiaria({
             onClick={() =>
               setQuantidades((q) => ({
                 ...q,
-                [item.id]: Math.max(0, (q[item.id] ?? 0) - 1),
+                [item.id]: Math.max(0, (q[item.id] ?? 1) - 1),
               }))
             }
           >
@@ -393,11 +399,14 @@ function ContagemDiaria({
             <Input
               type="number"
               min={0}
-              value={valor}
+              inputMode="decimal"
+              placeholder="?"
+              value={digitado ?? ""}
               onChange={(e) =>
                 setQuantidades((q) => ({
                   ...q,
-                  [item.id]: Math.max(0, Number(e.target.value) || 0),
+                  [item.id]:
+                    e.target.value === "" ? undefined : Math.max(0, Number(e.target.value) || 0),
                 }))
               }
               className="w-full text-center"
@@ -421,8 +430,13 @@ function ContagemDiaria({
   };
 
   const lista = itens.data ?? [];
+  const contados = lista.filter((i) => quantidades[i.id] !== undefined).length;
   return (
     <div className="space-y-3">
+      <p className="rounded-xl border border-lavoura-terracotta/30 bg-lavoura-terracotta/5 p-3 text-sm">
+        <b>Faça a contagem ao chegar na loja.</b> Olhe a prateleira e conte só as{" "}
+        <b>embalagens fechadas</b> (pacote, caixa, galão). A embalagem já aberta não entra.
+      </p>
       {categoria === "todos" ? (
         CATEGORIAS.filter((c) => lista.some((i) => i.categoria === c)).map((c) => (
           <section key={c} className="space-y-2 pt-1">
@@ -445,7 +459,7 @@ function ContagemDiaria({
         className="w-full"
       >
         {confirmarMutation.isPending ? <Loader2 className="size-4 animate-spin" /> : null}
-        Confirmar contagem do dia
+        Salvar contagem ({contados} de {lista.length})
       </Button>
     </div>
   );
