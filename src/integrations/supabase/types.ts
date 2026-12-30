@@ -267,12 +267,14 @@ export type Database = {
           ativo: boolean;
           categoria: Database["public"]["Enums"]["categoria_item"];
           created_at: string;
+          consumo_diario_estimado: number | null;
           custo_unitario: number | null;
           estoque_minimo: number;
           id: string;
           limite_alerta_amarelo_dias: number;
           limite_alerta_vermelho_dias: number;
           nome: string;
+          ordem: number;
           unidade_id: string;
           unidade_medida: Database["public"]["Enums"]["unidade_medida_item"];
           updated_at: string;
@@ -282,11 +284,13 @@ export type Database = {
           ativo?: boolean;
           categoria: Database["public"]["Enums"]["categoria_item"];
           created_at?: string;
+          consumo_diario_estimado?: number | null;
           custo_unitario?: number | null;
           estoque_minimo?: number;
           id?: string;
           limite_alerta_amarelo_dias?: number;
           limite_alerta_vermelho_dias?: number;
+          ordem?: number;
           nome: string;
           unidade_id: string;
           unidade_medida: Database["public"]["Enums"]["unidade_medida_item"];
@@ -296,11 +300,13 @@ export type Database = {
           ativo?: boolean;
           categoria?: Database["public"]["Enums"]["categoria_item"];
           created_at?: string;
+          consumo_diario_estimado?: number | null;
           custo_unitario?: number | null;
           estoque_minimo?: number;
           id?: string;
           limite_alerta_amarelo_dias?: number;
           limite_alerta_vermelho_dias?: number;
+          ordem?: number;
           nome?: string;
           unidade_id?: string;
           unidade_medida?: Database["public"]["Enums"]["unidade_medida_item"];
@@ -905,7 +911,7 @@ export type Database = {
     Enums: {
       aplica_desconto_em: "tudo" | "lavagem" | "secagem" | "atendente" | "delivery";
       atendente_role: "atendente" | "admin";
-      categoria_item: "limpeza" | "geladeira";
+      categoria_item: "limpeza" | "geladeira" | "delivery" | "lavagem" | "cafe";
       pedido_status:
         | "recebido"
         | "motoboy_busca"
@@ -916,7 +922,7 @@ export type Database = {
         | "cancelado";
       tipo_desconto: "percentual" | "valor_fixo";
       tipo_servico: "busca" | "entrega" | "busca_e_entrega" | "balcao";
-      unidade_medida_item: "litro" | "unidade" | "pacote";
+      unidade_medida_item: "litro" | "unidade" | "pacote" | "rolo" | "galao" | "caixa";
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -1040,7 +1046,7 @@ export const Constants = {
     Enums: {
       aplica_desconto_em: ["tudo", "lavagem", "secagem", "atendente", "delivery"],
       atendente_role: ["atendente", "admin"],
-      categoria_item: ["limpeza", "geladeira"],
+      categoria_item: ["limpeza", "geladeira", "delivery", "lavagem", "cafe"],
       pedido_status: [
         "recebido",
         "motoboy_busca",
@@ -1052,7 +1058,7 @@ export const Constants = {
       ],
       tipo_desconto: ["percentual", "valor_fixo"],
       tipo_servico: ["busca", "entrega", "busca_e_entrega", "balcao"],
-      unidade_medida_item: ["litro", "unidade", "pacote"],
+      unidade_medida_item: ["litro", "unidade", "pacote", "rolo", "galao", "caixa"],
     },
   },
 } as const;

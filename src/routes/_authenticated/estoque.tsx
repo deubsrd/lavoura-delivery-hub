@@ -1,13 +1,20 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Loader2, Minus, Plus, Settings2 } from "lucide-react";
+import { AlertTriangle, Loader2, Minus, Plus, Settings2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import { garantirVinculoAtendente } from "@/lib/atendentes.functions";
 import { PaginaHeader } from "@/components/pagina-header";
 import { chaveDiaBoaVista, formatarMoeda } from "@/lib/lavoura";
+import {
+  autonomia,
+  consumoPorDia,
+  formatarDias,
+  formatarNumero,
+  STATUS_COR,
+} from "@/lib/estoque-autonomia";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -27,17 +34,42 @@ export const Route = createFileRoute("/_authenticated/estoque")({
   component: EstoquePage,
 });
 
-export type Categoria = "limpeza" | "geladeira";
+export type Categoria = "delivery" | "limpeza" | "lavagem" | "cafe" | "geladeira";
+export const CATEGORIAS: Categoria[] = ["delivery", "limpeza", "lavagem", "cafe", "geladeira"];
 export const CATEGORIA_LABEL: Record<Categoria, string> = {
+  delivery: "Delivery",
   limpeza: "Limpeza",
-  geladeira: "Geladeira (autosserviço)",
+  lavagem: "Lavagem",
+  cafe: "Máquina de café",
+  geladeira: "Para vender",
 };
-export type UnidadeMedida = "litro" | "unidade" | "pacote";
+export type UnidadeMedida = "unidade" | "pacote" | "litro" | "rolo" | "galao" | "caixa";
+export const UNIDADES_MEDIDA: UnidadeMedida[] = [
+  "unidade",
+  "pacote",
+  "litro",
+  "rolo",
+  "galao",
+  "caixa",
+];
 export const UNIDADE_MEDIDA_LABEL: Record<UnidadeMedida, string> = {
   litro: "L",
   unidade: "un",
   pacote: "pct",
+  rolo: "rolo",
+  galao: "galão",
+  caixa: "cx",
 };
+const UNIDADE_MEDIDA_NOME: Record<UnidadeMedida, string> = {
+  litro: "Litro",
+  unidade: "Unidade",
+  pacote: "Pacote",
+  rolo: "Rolo",
+  galao: "Galão",
+  caixa: "Caixa",
+};
+/** Janela usada para calcular o consumo por dia. */
+const JANELA_DIAS = 14;
 
 export type Item = {
   id: string;
@@ -49,8 +81,13 @@ export type Item = {
   custo_unitario: number | null;
   limite_alerta_amarelo_dias: number;
   limite_alerta_vermelho_dias: number;
+  consumo_diario_estimado: number | null;
+  ordem: number;
   ativo: boolean;
 };
+
+const CAMPOS_ITEM =
+  "id, unidade_id, nome, categoria, unidade_medida, estoque_minimo, custo_unitario, limite_alerta_amarelo_dias, limite_alerta_vermelho_dias, consumo_diario_estimado, ordem, ativo";
 
 type Lancamento = {
   id: string;
@@ -74,7 +111,7 @@ function EstoquePage() {
     },
   });
 
-  const [categoria, setCategoria] = useState<Categoria>("limpeza");
+  const [categoria, setCategoria] = useState<Categoria>("delivery");
   const [gerenciandoItens, setGerenciandoItens] = useState(false);
 
   if (atendente.isLoading) {
@@ -122,13 +159,15 @@ function EstoquePage() {
         </div>
       </div>
 
-      <div className="flex gap-2 border-b">
-        {(["limpeza", "geladeira"] as Categoria[]).map((c) => (
+      <ResumoAutonomia unidadeId={unidadeId} />
+
+      <div className="-mx-5 flex gap-1 overflow-x-auto border-b px-5 lg:mx-0 lg:px-0">
+        {CATEGORIAS.map((c) => (
           <button
             key={c}
             type="button"
             onClick={() => setCategoria(c)}
-            className={`border-b-2 px-3 pb-2 text-sm font-medium transition ${
+            className={`shrink-0 whitespace-nowrap border-b-2 px-3 pb-2 text-sm font-medium transition ${
               categoria === c
                 ? "border-accent text-foreground"
                 : "border-transparent text-muted-foreground hover:text-foreground"
@@ -175,20 +214,20 @@ function ContagemDiaria({
     queryFn: async () => {
       const { data, error } = await supabase
         .from("itens")
-        .select(
-          "id, unidade_id, nome, categoria, unidade_medida, estoque_minimo, custo_unitario, limite_alerta_amarelo_dias, limite_alerta_vermelho_dias, ativo",
-        )
+        .select(CAMPOS_ITEM)
         .eq("unidade_id", unidadeId)
         .eq("categoria", categoria)
         .eq("ativo", true)
+        .order("ordem")
         .order("nome");
       if (error) throw error;
       return (data ?? []) as Item[];
     },
   });
 
-  // Últimos lançamentos (janela de 4 dias é suficiente pra achar "hoje" e a
-  // referência mais recente antes de hoje, mesmo pulando um dia).
+  // Lançamentos da janela de cálculo: dão a contagem de hoje, a referência
+  // anterior e o consumo por dia de cada item.
+  const desde = chaveDiaBoaVista(new Date(Date.now() - JANELA_DIAS * 86_400_000).toISOString());
   const lancamentos = useQuery({
     queryKey: ["lancamentos-recentes", unidadeId, categoria, hoje],
     enabled: (itens.data?.length ?? 0) > 0,
@@ -198,8 +237,8 @@ function ContagemDiaria({
         .from("lancamentos_diarios")
         .select("id, item_id, data, quantidade, origem")
         .in("item_id", itemIds)
-        .order("data", { ascending: false })
-        .limit(itemIds.length * 4);
+        .gte("data", desde)
+        .order("data", { ascending: false });
       if (error) throw error;
       return (data ?? []) as Lancamento[];
     },
@@ -243,6 +282,7 @@ function ContagemDiaria({
     onSuccess: () => {
       toast.success("Contagem do dia salva.");
       queryClient.invalidateQueries({ queryKey: ["lancamentos-recentes"] });
+      queryClient.invalidateQueries({ queryKey: ["resumo-autonomia"] });
     },
     onError: () => toast.error("Não foi possível salvar a contagem. Tente de novo."),
   });
@@ -274,6 +314,17 @@ function ContagemDiaria({
           const atualizadoHoje = doItem.some((l) => l.data === hoje);
           const referencia = doItem.find((l) => l.data !== hoje);
           const valor = quantidades[item.id] ?? 0;
+          // A contagem que está sendo digitada entra no cálculo como a de hoje.
+          const historico = [
+            ...doItem.filter((l) => l.data !== hoje),
+            { data: hoje, quantidade: valor },
+          ];
+          const consumo = consumoPorDia(historico, item.consumo_diario_estimado);
+          const aut = autonomia(valor, consumo, {
+            amarelo: item.limite_alerta_amarelo_dias,
+            vermelho: item.limite_alerta_vermelho_dias,
+          });
+          const medida = UNIDADE_MEDIDA_LABEL[item.unidade_medida];
 
           return (
             <div
@@ -283,7 +334,7 @@ function ContagemDiaria({
               }`}
             >
               <div className="min-w-0">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <p className="font-medium">{item.nome}</p>
                   {!atualizadoHoje ? (
                     <Badge variant="outline" className="text-xs font-normal text-accent">
@@ -292,10 +343,20 @@ function ContagemDiaria({
                   ) : null}
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  {referencia
-                    ? `Referência: ${referencia.quantidade} ${UNIDADE_MEDIDA_LABEL[item.unidade_medida]}`
-                    : "Sem contagem anterior"}
+                  {consumo.porDia != null
+                    ? `Gasta ${formatarNumero(consumo.porDia)} ${medida}/dia${consumo.origem === "estimado" ? " (estimado)" : ""}`
+                    : referencia
+                      ? `Última contagem: ${referencia.quantidade} ${medida} · consumo após 2 dias de contagem`
+                      : "Consumo aparece após 2 dias de contagem"}
                 </p>
+                {aut.status !== "sem_dados" ? (
+                  <span
+                    className={`mt-1.5 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium ${STATUS_COR[aut.status]}`}
+                  >
+                    {aut.status === "vermelho" ? <AlertTriangle className="size-3" /> : null}
+                    Dura {formatarDias(aut.dias)}
+                  </span>
+                ) : null}
               </div>
               <div className="flex shrink-0 items-center gap-2">
                 <Button
@@ -323,6 +384,7 @@ function ContagemDiaria({
                     }))
                   }
                   className="w-16 text-center"
+                  aria-label={`Quantidade de ${item.nome} em ${medida}`}
                 />
                 <Button
                   type="button"
@@ -363,11 +425,9 @@ function GerenciarItens({ unidadeId }: { unidadeId: string }) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("itens")
-        .select(
-          "id, unidade_id, nome, categoria, unidade_medida, estoque_minimo, custo_unitario, limite_alerta_amarelo_dias, limite_alerta_vermelho_dias, ativo",
-        )
+        .select(CAMPOS_ITEM)
         .eq("unidade_id", unidadeId)
-        .order("categoria")
+        .order("ordem")
         .order("nome");
       if (error) throw error;
       return (data ?? []) as Item[];
@@ -420,6 +480,9 @@ function GerenciarItens({ unidadeId }: { unidadeId: string }) {
               <p className="text-xs text-muted-foreground">
                 {CATEGORIA_LABEL[item.categoria]} · mín. {item.estoque_minimo}{" "}
                 {UNIDADE_MEDIDA_LABEL[item.unidade_medida]}
+                {item.consumo_diario_estimado
+                  ? ` · gasta ~${formatarNumero(item.consumo_diario_estimado)}/dia`
+                  : ""}
                 {item.custo_unitario ? ` · ${formatarMoeda(item.custo_unitario)}` : ""}
               </p>
             </button>
@@ -448,7 +511,10 @@ function FormularioItem({
   onCancelar: () => void;
 }) {
   const [nome, setNome] = useState(item?.nome ?? "");
-  const [categoria, setCategoria] = useState<Categoria>(item?.categoria ?? "limpeza");
+  const [categoria, setCategoria] = useState<Categoria>(item?.categoria ?? "delivery");
+  const [consumoEstimado, setConsumoEstimado] = useState(
+    item?.consumo_diario_estimado != null ? String(item.consumo_diario_estimado) : "",
+  );
   const [unidadeMedida, setUnidadeMedida] = useState<UnidadeMedida>(
     item?.unidade_medida ?? "unidade",
   );
@@ -478,6 +544,7 @@ function FormularioItem({
         custo_unitario: custoUnitario ? Number(custoUnitario) : null,
         limite_alerta_amarelo_dias: Number(limiteAmarelo) || 7,
         limite_alerta_vermelho_dias: Number(limiteVermelho) || 3,
+        consumo_diario_estimado: consumoEstimado ? Number(consumoEstimado.replace(",", ".")) : null,
       };
       const { error } = item
         ? await supabase
@@ -509,7 +576,7 @@ function FormularioItem({
             onChange={(e) => setCategoria(e.target.value as Categoria)}
             className="h-10 w-full cursor-pointer rounded-xl border-[1.5px] border-input bg-card px-3 text-sm transition hover:border-lavoura-terracotta/50 focus:border-lavoura-terracotta focus:ring-[3px] focus:ring-lavoura-terracotta/15 focus:outline-none"
           >
-            {(["limpeza", "geladeira"] as Categoria[]).map((c) => (
+            {CATEGORIAS.map((c) => (
               <option key={c} value={c}>
                 {CATEGORIA_LABEL[c]}
               </option>
@@ -523,9 +590,9 @@ function FormularioItem({
             onChange={(e) => setUnidadeMedida(e.target.value as UnidadeMedida)}
             className="h-10 w-full cursor-pointer rounded-xl border-[1.5px] border-input bg-card px-3 text-sm transition hover:border-lavoura-terracotta/50 focus:border-lavoura-terracotta focus:ring-[3px] focus:ring-lavoura-terracotta/15 focus:outline-none"
           >
-            {(["litro", "unidade", "pacote"] as UnidadeMedida[]).map((u) => (
+            {UNIDADES_MEDIDA.map((u) => (
               <option key={u} value={u}>
-                {u === "litro" ? "Litro" : u === "unidade" ? "Unidade" : "Pacote"}
+                {UNIDADE_MEDIDA_NOME[u]}
               </option>
             ))}
           </select>
@@ -551,6 +618,21 @@ function FormularioItem({
             onChange={(e) => setCustoUnitario(e.target.value)}
           />
         </div>
+      </div>
+      <div className="space-y-1">
+        <Label>Gasta por dia (estimado)</Label>
+        <Input
+          type="number"
+          min={0}
+          step="0.1"
+          inputMode="decimal"
+          placeholder="Ex.: 2"
+          value={consumoEstimado}
+          onChange={(e) => setConsumoEstimado(e.target.value)}
+        />
+        <p className="text-xs text-muted-foreground">
+          Usado na autonomia até ter 2 dias de contagem. Depois o sistema calcula sozinho.
+        </p>
       </div>
       <div className="grid grid-cols-2 gap-2">
         <div className="space-y-1">
@@ -580,6 +662,74 @@ function FormularioItem({
           {salvando ? <Loader2 className="size-4 animate-spin" /> : null}
           Salvar
         </Button>
+      </div>
+    </div>
+  );
+}
+
+/** Topo da página: quantos itens estão críticos ou em atenção, de todas as categorias. */
+function ResumoAutonomia({ unidadeId }: { unidadeId: string }) {
+  const hoje = chaveDiaBoaVista(new Date().toISOString());
+  const desde = chaveDiaBoaVista(new Date(Date.now() - JANELA_DIAS * 86_400_000).toISOString());
+  const dados = useQuery({
+    queryKey: ["resumo-autonomia", unidadeId, hoje],
+    queryFn: async () => {
+      const [itens, lancs] = await Promise.all([
+        supabase.from("itens").select(CAMPOS_ITEM).eq("unidade_id", unidadeId).eq("ativo", true),
+        supabase
+          .from("lancamentos_diarios")
+          .select("item_id, data, quantidade")
+          .eq("unidade_id", unidadeId)
+          .gte("data", desde),
+      ]);
+      if (itens.error) throw itens.error;
+      if (lancs.error) throw lancs.error;
+      return { itens: (itens.data ?? []) as Item[], lancs: lancs.data ?? [] };
+    },
+  });
+  if (!dados.data || dados.data.itens.length === 0) return null;
+
+  let criticos = 0;
+  let atencao = 0;
+  let contadosHoje = 0;
+  for (const item of dados.data.itens) {
+    const doItem = dados.data.lancs
+      .filter((l) => l.item_id === item.id)
+      .sort((a, b) => a.data.localeCompare(b.data));
+    if (doItem.some((l) => l.data === hoje)) contadosHoje++;
+    const ultimo = doItem[doItem.length - 1];
+    const aut = autonomia(
+      ultimo?.quantidade ?? null,
+      consumoPorDia(doItem, item.consumo_diario_estimado),
+      { amarelo: item.limite_alerta_amarelo_dias, vermelho: item.limite_alerta_vermelho_dias },
+    );
+    if (aut.status === "vermelho") criticos++;
+    if (aut.status === "amarelo") atencao++;
+  }
+  const total = dados.data.itens.length;
+
+  return (
+    <div className="grid grid-cols-3 gap-2 sm:max-w-xl">
+      <Link
+        to="/estoque/autonomia"
+        className={`rounded-xl border p-3 ${criticos ? STATUS_COR.vermelho : "bg-card"}`}
+      >
+        <p className="text-2xl font-bold leading-none">{criticos}</p>
+        <p className="mt-1 text-xs">Críticos</p>
+      </Link>
+      <Link
+        to="/estoque/autonomia"
+        className={`rounded-xl border p-3 ${atencao ? STATUS_COR.amarelo : "bg-card"}`}
+      >
+        <p className="text-2xl font-bold leading-none">{atencao}</p>
+        <p className="mt-1 text-xs">Em atenção</p>
+      </Link>
+      <div className="rounded-xl border bg-card p-3">
+        <p className="text-2xl font-bold leading-none">
+          {contadosHoje}
+          <span className="text-sm font-medium text-muted-foreground">/{total}</span>
+        </p>
+        <p className="mt-1 text-xs text-muted-foreground">Contados hoje</p>
       </div>
     </div>
   );
