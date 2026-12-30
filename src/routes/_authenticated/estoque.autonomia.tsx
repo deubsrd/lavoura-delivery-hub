@@ -10,6 +10,15 @@ import { notificarEstoqueBaixo } from "@/lib/estoque.functions";
 import { PaginaHeader } from "@/components/pagina-header";
 import { chaveDiaBoaVista } from "@/lib/lavoura";
 import {
+  autonomia,
+  consumoPorDia,
+  formatarDias,
+  formatarNumero,
+  STATUS_COR,
+  STATUS_LABEL,
+  type Status,
+} from "@/lib/estoque-autonomia";
+import {
   CATEGORIA_LABEL,
   UNIDADE_MEDIDA_LABEL,
   type Categoria,
@@ -30,24 +39,10 @@ type ItemComLimites = {
   unidade_medida: UnidadeMedida;
   limite_alerta_amarelo_dias: number;
   limite_alerta_vermelho_dias: number;
+  consumo_diario_estimado: number | null;
 };
 
 type Lancamento = { item_id: string; data: string; quantidade: number };
-
-type Status = "verde" | "amarelo" | "vermelho" | "sem_dados";
-
-const STATUS_COR: Record<Status, string> = {
-  verde: "bg-green-500/15 text-green-700 border-green-500/40",
-  amarelo: "bg-amber-500/15 text-amber-700 border-amber-500/40",
-  vermelho: "bg-destructive/15 text-destructive border-destructive/40",
-  sem_dados: "bg-secondary text-muted-foreground border-transparent",
-};
-const STATUS_LABEL: Record<Status, string> = {
-  verde: "Confortável",
-  amarelo: "Atenção",
-  vermelho: "Crítico",
-  sem_dados: "Sem dados",
-};
 
 function AutonomiaPage() {
   const atendente = useQuery({
@@ -131,7 +126,7 @@ function TabelaAutonomia({ unidadeId, janelaDias }: { unidadeId: string; janelaD
       const { data, error } = await supabase
         .from("itens")
         .select(
-          "id, nome, categoria, unidade_medida, limite_alerta_amarelo_dias, limite_alerta_vermelho_dias",
+          "id, nome, categoria, unidade_medida, limite_alerta_amarelo_dias, limite_alerta_vermelho_dias, consumo_diario_estimado",
         )
         .eq("unidade_id", unidadeId)
         .eq("ativo", true)
@@ -164,41 +159,37 @@ function TabelaAutonomia({ unidadeId, janelaDias }: { unidadeId: string; janelaD
 
   type Linha = ItemComLimites & {
     estoqueAtual: number | null;
-    consumoMedio: number;
+    consumoMedio: number | null;
+    estimado: boolean;
     diasAutonomia: number | null;
     status: Status;
   };
 
-  const linhas: Linha[] = (itens.data ?? []).map((item) => {
-    const doItem = (lancamentos.data ?? []).filter((l) => l.item_id === item.id);
-    if (doItem.length === 0) {
+  const ORDEM_STATUS: Record<Status, number> = { vermelho: 0, amarelo: 1, verde: 2, sem_dados: 3 };
+  const linhas: Linha[] = (itens.data ?? [])
+    .map((item) => {
+      const doItem = (lancamentos.data ?? []).filter((l) => l.item_id === item.id);
+      const estoqueAtual = doItem.length ? doItem[doItem.length - 1]!.quantidade : null;
+      const consumo = consumoPorDia(doItem, item.consumo_diario_estimado);
+      const aut = autonomia(estoqueAtual, consumo, {
+        amarelo: item.limite_alerta_amarelo_dias,
+        vermelho: item.limite_alerta_vermelho_dias,
+      });
       return {
         ...item,
-        estoqueAtual: null,
-        consumoMedio: 0,
-        diasAutonomia: null,
-        status: "sem_dados",
+        estoqueAtual,
+        consumoMedio: consumo.porDia,
+        estimado: consumo.origem === "estimado",
+        diasAutonomia: aut.dias != null && Number.isFinite(aut.dias) ? aut.dias : null,
+        status: aut.status,
       };
-    }
-    let totalConsumido = 0;
-    let intervalos = 0;
-    for (let i = 1; i < doItem.length; i++) {
-      const delta = doItem[i - 1]!.quantidade - doItem[i]!.quantidade;
-      if (delta > 0) totalConsumido += delta;
-      intervalos += 1;
-    }
-    const consumoMedio = intervalos > 0 ? totalConsumido / intervalos : 0;
-    const estoqueAtual = doItem[doItem.length - 1]!.quantidade;
-    const diasAutonomia = consumoMedio > 0 ? estoqueAtual / consumoMedio : null;
-
-    let status: Status = "verde";
-    if (diasAutonomia !== null) {
-      if (diasAutonomia <= item.limite_alerta_vermelho_dias) status = "vermelho";
-      else if (diasAutonomia <= item.limite_alerta_amarelo_dias) status = "amarelo";
-    }
-
-    return { ...item, estoqueAtual, consumoMedio, diasAutonomia, status };
-  });
+    })
+    // Os que acabam primeiro no topo.
+    .sort(
+      (a, b) =>
+        ORDEM_STATUS[a.status] - ORDEM_STATUS[b.status] ||
+        (a.diasAutonomia ?? Infinity) - (b.diasAutonomia ?? Infinity),
+    );
 
   // Dispara alerta (deduplicado no servidor) pra cada item que calculou
   // como crítico — uma vez por item por carregamento da tela, pra não
@@ -251,15 +242,21 @@ function TabelaAutonomia({ unidadeId, janelaDias }: { unidadeId: string; janelaD
               </p>
             </div>
             <div>
-              <p className="text-xs text-muted-foreground">Consumo médio/dia</p>
+              <p className="text-xs text-muted-foreground">Gasta por dia</p>
               <p>
-                {linha.consumoMedio > 0 ? linha.consumoMedio.toFixed(1) : "—"}{" "}
-                {linha.consumoMedio > 0 ? UNIDADE_MEDIDA_LABEL[linha.unidade_medida] : ""}
+                {linha.consumoMedio != null
+                  ? `${formatarNumero(linha.consumoMedio)} ${UNIDADE_MEDIDA_LABEL[linha.unidade_medida]}`
+                  : "—"}
+                {linha.estimado ? (
+                  <span className="text-xs text-muted-foreground"> (estimado)</span>
+                ) : null}
               </p>
             </div>
             <div>
               <p className="text-xs text-muted-foreground">Autonomia</p>
-              <p>{linha.diasAutonomia !== null ? `${linha.diasAutonomia.toFixed(1)} dias` : "—"}</p>
+              <p>
+                {linha.status === "sem_dados" ? "—" : formatarDias(linha.diasAutonomia ?? Infinity)}
+              </p>
             </div>
           </div>
         </div>
