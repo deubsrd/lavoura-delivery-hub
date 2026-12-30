@@ -8,6 +8,42 @@ export type Database = {
   };
   public: {
     Tables: {
+      compras_estoque: {
+        Row: {
+          created_at: string;
+          data: string;
+          id: string;
+          item_id: string;
+          local: string | null;
+          preco_unitario: number | null;
+          quantidade: number;
+          unidade_id: string;
+          usuario_id: string | null;
+        };
+        Insert: {
+          created_at?: string;
+          data: string;
+          id?: string;
+          item_id: string;
+          local?: string | null;
+          preco_unitario?: number | null;
+          quantidade: number;
+          unidade_id: string;
+          usuario_id?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          data?: string;
+          id?: string;
+          item_id?: string;
+          local?: string | null;
+          preco_unitario?: number | null;
+          quantidade?: number;
+          unidade_id?: string;
+          usuario_id?: string | null;
+        };
+        Relationships: [];
+      };
       atendentes: {
         Row: {
           created_at: string;

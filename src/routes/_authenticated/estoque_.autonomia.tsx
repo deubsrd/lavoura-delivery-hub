@@ -25,7 +25,7 @@ import {
   type UnidadeMedida,
 } from "./estoque";
 
-export const Route = createFileRoute("/_authenticated/estoque/autonomia")({
+export const Route = createFileRoute("/_authenticated/estoque_/autonomia")({
   head: () => ({
     meta: [{ title: "Autonomia de estoque — Lavoura" }, { name: "robots", content: "noindex" }],
   }),

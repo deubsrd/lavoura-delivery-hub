@@ -24,8 +24,8 @@ import { Route as AuthenticatedPainelRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedConfiguracoesConvitesRouteImport } from './routes/_authenticated/configuracoes/convites'
 import { Route as AuthenticatedConfiguracoesEnderecoRouteImport } from './routes/_authenticated/configuracoes/endereco'
 import { Route as AuthenticatedConfiguracoesIdentificacaoRouteImport } from './routes/_authenticated/configuracoes/identificacao'
-import { Route as AuthenticatedEstoqueAutonomiaRouteImport } from './routes/_authenticated/estoque.autonomia'
-import { Route as AuthenticatedEstoqueComprasRouteImport } from './routes/_authenticated/estoque.compras'
+import { Route as AuthenticatedEstoqueAutonomiaRouteImport } from './routes/_authenticated/estoque_.autonomia'
+import { Route as AuthenticatedEstoqueComprasRouteImport } from './routes/_authenticated/estoque_.compras'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -107,15 +107,15 @@ const AuthenticatedConfiguracoesIdentificacaoRoute =
   } as any)
 const AuthenticatedEstoqueAutonomiaRoute =
   AuthenticatedEstoqueAutonomiaRouteImport.update({
-    id: '/autonomia',
-    path: '/autonomia',
-    getParentRoute: () => AuthenticatedEstoqueRoute,
+    id: '/estoque_/autonomia',
+    path: '/estoque/autonomia',
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedEstoqueComprasRoute =
   AuthenticatedEstoqueComprasRouteImport.update({
-    id: '/compras',
-    path: '/compras',
-    getParentRoute: () => AuthenticatedEstoqueRoute,
+    id: '/estoque_/compras',
+    path: '/estoque/compras',
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
@@ -128,7 +128,7 @@ export interface FileRoutesByFullPath {
   '/admin-precos': typeof AuthenticatedAdminPrecosRoute
   '/clientes': typeof AuthenticatedClientesRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
-  '/estoque': typeof AuthenticatedEstoqueRouteWithChildren
+  '/estoque': typeof AuthenticatedEstoqueRoute
   '/painel': typeof AuthenticatedPainelRoute
   '/configuracoes/convites': typeof AuthenticatedConfiguracoesConvitesRoute
   '/configuracoes/endereco': typeof AuthenticatedConfiguracoesEnderecoRoute
@@ -146,7 +146,7 @@ export interface FileRoutesByTo {
   '/admin-precos': typeof AuthenticatedAdminPrecosRoute
   '/clientes': typeof AuthenticatedClientesRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
-  '/estoque': typeof AuthenticatedEstoqueRouteWithChildren
+  '/estoque': typeof AuthenticatedEstoqueRoute
   '/painel': typeof AuthenticatedPainelRoute
   '/configuracoes/convites': typeof AuthenticatedConfiguracoesConvitesRoute
   '/configuracoes/endereco': typeof AuthenticatedConfiguracoesEnderecoRoute
@@ -166,13 +166,13 @@ export interface FileRoutesById {
   '/_authenticated/admin-precos': typeof AuthenticatedAdminPrecosRoute
   '/_authenticated/clientes': typeof AuthenticatedClientesRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
-  '/_authenticated/estoque': typeof AuthenticatedEstoqueRouteWithChildren
+  '/_authenticated/estoque': typeof AuthenticatedEstoqueRoute
   '/_authenticated/painel': typeof AuthenticatedPainelRoute
   '/_authenticated/configuracoes/convites': typeof AuthenticatedConfiguracoesConvitesRoute
   '/_authenticated/configuracoes/endereco': typeof AuthenticatedConfiguracoesEnderecoRoute
   '/_authenticated/configuracoes/identificacao': typeof AuthenticatedConfiguracoesIdentificacaoRoute
-  '/_authenticated/estoque/autonomia': typeof AuthenticatedEstoqueAutonomiaRoute
-  '/_authenticated/estoque/compras': typeof AuthenticatedEstoqueComprasRoute
+  '/_authenticated/estoque_/autonomia': typeof AuthenticatedEstoqueAutonomiaRoute
+  '/_authenticated/estoque_/compras': typeof AuthenticatedEstoqueComprasRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -228,8 +228,8 @@ export interface FileRouteTypes {
     | '/_authenticated/configuracoes/convites'
     | '/_authenticated/configuracoes/endereco'
     | '/_authenticated/configuracoes/identificacao'
-    | '/_authenticated/estoque/autonomia'
-    | '/_authenticated/estoque/compras'
+    | '/_authenticated/estoque_/autonomia'
+    | '/_authenticated/estoque_/compras'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -348,46 +348,35 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedConfiguracoesIdentificacaoRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/estoque/autonomia': {
-      id: '/_authenticated/estoque/autonomia'
-      path: '/autonomia'
+    '/_authenticated/estoque_/autonomia': {
+      id: '/_authenticated/estoque_/autonomia'
+      path: '/estoque/autonomia'
       fullPath: '/estoque/autonomia'
       preLoaderRoute: typeof AuthenticatedEstoqueAutonomiaRouteImport
-      parentRoute: typeof AuthenticatedEstoqueRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/estoque/compras': {
-      id: '/_authenticated/estoque/compras'
-      path: '/compras'
+    '/_authenticated/estoque_/compras': {
+      id: '/_authenticated/estoque_/compras'
+      path: '/estoque/compras'
       fullPath: '/estoque/compras'
       preLoaderRoute: typeof AuthenticatedEstoqueComprasRouteImport
-      parentRoute: typeof AuthenticatedEstoqueRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
   }
 }
-
-interface AuthenticatedEstoqueRouteChildren {
-  AuthenticatedEstoqueAutonomiaRoute: typeof AuthenticatedEstoqueAutonomiaRoute
-  AuthenticatedEstoqueComprasRoute: typeof AuthenticatedEstoqueComprasRoute
-}
-
-const AuthenticatedEstoqueRouteChildren: AuthenticatedEstoqueRouteChildren = {
-  AuthenticatedEstoqueAutonomiaRoute: AuthenticatedEstoqueAutonomiaRoute,
-  AuthenticatedEstoqueComprasRoute: AuthenticatedEstoqueComprasRoute,
-}
-
-const AuthenticatedEstoqueRouteWithChildren =
-  AuthenticatedEstoqueRoute._addFileChildren(AuthenticatedEstoqueRouteChildren)
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAcessosRoute: typeof AuthenticatedAcessosRoute
   AuthenticatedAdminPrecosRoute: typeof AuthenticatedAdminPrecosRoute
   AuthenticatedClientesRoute: typeof AuthenticatedClientesRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
-  AuthenticatedEstoqueRoute: typeof AuthenticatedEstoqueRouteWithChildren
+  AuthenticatedEstoqueRoute: typeof AuthenticatedEstoqueRoute
   AuthenticatedPainelRoute: typeof AuthenticatedPainelRoute
   AuthenticatedConfiguracoesConvitesRoute: typeof AuthenticatedConfiguracoesConvitesRoute
   AuthenticatedConfiguracoesEnderecoRoute: typeof AuthenticatedConfiguracoesEnderecoRoute
   AuthenticatedConfiguracoesIdentificacaoRoute: typeof AuthenticatedConfiguracoesIdentificacaoRoute
+  AuthenticatedEstoqueAutonomiaRoute: typeof AuthenticatedEstoqueAutonomiaRoute
+  AuthenticatedEstoqueComprasRoute: typeof AuthenticatedEstoqueComprasRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -395,7 +384,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminPrecosRoute: AuthenticatedAdminPrecosRoute,
   AuthenticatedClientesRoute: AuthenticatedClientesRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
-  AuthenticatedEstoqueRoute: AuthenticatedEstoqueRouteWithChildren,
+  AuthenticatedEstoqueRoute: AuthenticatedEstoqueRoute,
   AuthenticatedPainelRoute: AuthenticatedPainelRoute,
   AuthenticatedConfiguracoesConvitesRoute:
     AuthenticatedConfiguracoesConvitesRoute,
@@ -403,6 +392,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
     AuthenticatedConfiguracoesEnderecoRoute,
   AuthenticatedConfiguracoesIdentificacaoRoute:
     AuthenticatedConfiguracoesIdentificacaoRoute,
+  AuthenticatedEstoqueAutonomiaRoute: AuthenticatedEstoqueAutonomiaRoute,
+  AuthenticatedEstoqueComprasRoute: AuthenticatedEstoqueComprasRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
