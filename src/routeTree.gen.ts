@@ -25,6 +25,7 @@ import { Route as AuthenticatedConfiguracoesConvitesRouteImport } from './routes
 import { Route as AuthenticatedConfiguracoesEnderecoRouteImport } from './routes/_authenticated/configuracoes/endereco'
 import { Route as AuthenticatedConfiguracoesIdentificacaoRouteImport } from './routes/_authenticated/configuracoes/identificacao'
 import { Route as AuthenticatedEstoqueAutonomiaRouteImport } from './routes/_authenticated/estoque.autonomia'
+import { Route as AuthenticatedEstoqueComprasRouteImport } from './routes/_authenticated/estoque.compras'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -110,6 +111,12 @@ const AuthenticatedEstoqueAutonomiaRoute =
     path: '/autonomia',
     getParentRoute: () => AuthenticatedEstoqueRoute,
   } as any)
+const AuthenticatedEstoqueComprasRoute =
+  AuthenticatedEstoqueComprasRouteImport.update({
+    id: '/compras',
+    path: '/compras',
+    getParentRoute: () => AuthenticatedEstoqueRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -127,6 +134,7 @@ export interface FileRoutesByFullPath {
   '/configuracoes/endereco': typeof AuthenticatedConfiguracoesEnderecoRoute
   '/configuracoes/identificacao': typeof AuthenticatedConfiguracoesIdentificacaoRoute
   '/estoque/autonomia': typeof AuthenticatedEstoqueAutonomiaRoute
+  '/estoque/compras': typeof AuthenticatedEstoqueComprasRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -144,6 +152,7 @@ export interface FileRoutesByTo {
   '/configuracoes/endereco': typeof AuthenticatedConfiguracoesEnderecoRoute
   '/configuracoes/identificacao': typeof AuthenticatedConfiguracoesIdentificacaoRoute
   '/estoque/autonomia': typeof AuthenticatedEstoqueAutonomiaRoute
+  '/estoque/compras': typeof AuthenticatedEstoqueComprasRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -163,6 +172,7 @@ export interface FileRoutesById {
   '/_authenticated/configuracoes/endereco': typeof AuthenticatedConfiguracoesEnderecoRoute
   '/_authenticated/configuracoes/identificacao': typeof AuthenticatedConfiguracoesIdentificacaoRoute
   '/_authenticated/estoque/autonomia': typeof AuthenticatedEstoqueAutonomiaRoute
+  '/_authenticated/estoque/compras': typeof AuthenticatedEstoqueComprasRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -182,6 +192,7 @@ export interface FileRouteTypes {
     | '/configuracoes/endereco'
     | '/configuracoes/identificacao'
     | '/estoque/autonomia'
+    | '/estoque/compras'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -199,6 +210,7 @@ export interface FileRouteTypes {
     | '/configuracoes/endereco'
     | '/configuracoes/identificacao'
     | '/estoque/autonomia'
+    | '/estoque/compras'
   id:
     | '__root__'
     | '/'
@@ -217,6 +229,7 @@ export interface FileRouteTypes {
     | '/_authenticated/configuracoes/endereco'
     | '/_authenticated/configuracoes/identificacao'
     | '/_authenticated/estoque/autonomia'
+    | '/_authenticated/estoque/compras'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -342,15 +355,24 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedEstoqueAutonomiaRouteImport
       parentRoute: typeof AuthenticatedEstoqueRoute
     }
+    '/_authenticated/estoque/compras': {
+      id: '/_authenticated/estoque/compras'
+      path: '/compras'
+      fullPath: '/estoque/compras'
+      preLoaderRoute: typeof AuthenticatedEstoqueComprasRouteImport
+      parentRoute: typeof AuthenticatedEstoqueRoute
+    }
   }
 }
 
 interface AuthenticatedEstoqueRouteChildren {
   AuthenticatedEstoqueAutonomiaRoute: typeof AuthenticatedEstoqueAutonomiaRoute
+  AuthenticatedEstoqueComprasRoute: typeof AuthenticatedEstoqueComprasRoute
 }
 
 const AuthenticatedEstoqueRouteChildren: AuthenticatedEstoqueRouteChildren = {
   AuthenticatedEstoqueAutonomiaRoute: AuthenticatedEstoqueAutonomiaRoute,
+  AuthenticatedEstoqueComprasRoute: AuthenticatedEstoqueComprasRoute,
 }
 
 const AuthenticatedEstoqueRouteWithChildren =

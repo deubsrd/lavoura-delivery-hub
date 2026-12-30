@@ -63,7 +63,7 @@ export const UNIDADE_MEDIDA_LABEL: Record<UnidadeMedida, string> = {
   metro: "m",
 };
 /** Nome da unidade embaixo da quantidade (singular e plural). */
-const UNIDADE_MEDIDA_CONTAGEM: Record<UnidadeMedida, [string, string]> = {
+export const UNIDADE_MEDIDA_CONTAGEM: Record<UnidadeMedida, [string, string]> = {
   litro: ["litro", "litros"],
   unidade: ["unidade", "unidades"],
   pacote: ["pacote", "pacotes"],
@@ -100,7 +100,7 @@ export type Item = {
   ativo: boolean;
 };
 
-const CAMPOS_ITEM =
+export const CAMPOS_ITEM =
   "id, unidade_id, nome, categoria, unidade_medida, estoque_minimo, custo_unitario, limite_alerta_amarelo_dias, limite_alerta_vermelho_dias, consumo_diario_estimado, ordem, ativo";
 
 type Lancamento = {
@@ -162,6 +162,9 @@ function EstoquePage() {
           <PaginaHeader titulo="Estoque" />
         </div>
         <div className="flex shrink-0 items-center gap-2">
+          <Link to="/estoque/compras" className="text-sm font-medium underline">
+            Lista de compras
+          </Link>
           <Link to="/estoque/autonomia" className="text-sm font-medium underline">
             Autonomia e alertas
           </Link>

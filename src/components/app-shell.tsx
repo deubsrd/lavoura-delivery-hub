@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   LogOut,
   Package,
+  ShoppingCart,
   Settings2,
   ShieldCheck,
   Users,
@@ -202,6 +203,17 @@ export function AppShell() {
                   >
                     <Link to="/estoque">
                       <Package /> Estoque
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    className={ITEM_MENU}
+                    asChild
+                    isActive={pathname === "/estoque/compras"}
+                  >
+                    <Link to="/estoque/compras">
+                      <ShoppingCart /> Lista de compras
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
