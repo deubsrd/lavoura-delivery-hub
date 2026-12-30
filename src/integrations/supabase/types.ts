@@ -922,7 +922,7 @@ export type Database = {
         | "cancelado";
       tipo_desconto: "percentual" | "valor_fixo";
       tipo_servico: "busca" | "entrega" | "busca_e_entrega" | "balcao";
-      unidade_medida_item: "litro" | "unidade" | "pacote" | "rolo" | "galao" | "caixa";
+      unidade_medida_item: "litro" | "unidade" | "pacote" | "rolo" | "galao" | "caixa" | "metro";
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -1058,7 +1058,7 @@ export const Constants = {
       ],
       tipo_desconto: ["percentual", "valor_fixo"],
       tipo_servico: ["busca", "entrega", "busca_e_entrega", "balcao"],
-      unidade_medida_item: ["litro", "unidade", "pacote", "rolo", "galao", "caixa"],
+      unidade_medida_item: ["litro", "unidade", "pacote", "rolo", "galao", "caixa", "metro"],
     },
   },
 } as const;

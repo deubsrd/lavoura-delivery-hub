@@ -43,11 +43,12 @@ export const CATEGORIA_LABEL: Record<Categoria, string> = {
   cafe: "Máquina de café",
   geladeira: "Para vender",
 };
-export type UnidadeMedida = "unidade" | "pacote" | "litro" | "rolo" | "galao" | "caixa";
+export type UnidadeMedida = "unidade" | "pacote" | "litro" | "rolo" | "galao" | "caixa" | "metro";
 export const UNIDADES_MEDIDA: UnidadeMedida[] = [
   "unidade",
   "pacote",
   "litro",
+  "metro",
   "rolo",
   "galao",
   "caixa",
@@ -59,6 +60,17 @@ export const UNIDADE_MEDIDA_LABEL: Record<UnidadeMedida, string> = {
   rolo: "rolo",
   galao: "galão",
   caixa: "cx",
+  metro: "m",
+};
+/** Nome da unidade embaixo da quantidade (singular e plural). */
+const UNIDADE_MEDIDA_CONTAGEM: Record<UnidadeMedida, [string, string]> = {
+  litro: ["litro", "litros"],
+  unidade: ["unidade", "unidades"],
+  pacote: ["pacote", "pacotes"],
+  rolo: ["rolo", "rolos"],
+  galao: ["galão", "galões"],
+  caixa: ["caixa", "caixas"],
+  metro: ["metro", "metros"],
 };
 const UNIDADE_MEDIDA_NOME: Record<UnidadeMedida, string> = {
   litro: "Litro",
@@ -67,6 +79,7 @@ const UNIDADE_MEDIDA_NOME: Record<UnidadeMedida, string> = {
   rolo: "Rolo",
   galao: "Galão",
   caixa: "Caixa",
+  metro: "Metro",
 };
 /** Janela usada para calcular o consumo por dia. */
 const JANELA_DIAS = 14;
@@ -373,19 +386,23 @@ function ContagemDiaria({
                 >
                   <Minus className="size-3.5" />
                 </Button>
-                <Input
-                  type="number"
-                  min={0}
-                  value={valor}
-                  onChange={(e) =>
-                    setQuantidades((q) => ({
-                      ...q,
-                      [item.id]: Math.max(0, Number(e.target.value) || 0),
-                    }))
-                  }
-                  className="w-16 text-center"
-                  aria-label={`Quantidade de ${item.nome} em ${medida}`}
-                />
+                <label className="flex w-20 flex-col items-center gap-0.5">
+                  <Input
+                    type="number"
+                    min={0}
+                    value={valor}
+                    onChange={(e) =>
+                      setQuantidades((q) => ({
+                        ...q,
+                        [item.id]: Math.max(0, Number(e.target.value) || 0),
+                      }))
+                    }
+                    className="w-full text-center"
+                  />
+                  <span className="text-[11px] font-medium leading-none text-muted-foreground">
+                    {UNIDADE_MEDIDA_CONTAGEM[item.unidade_medida][valor === 1 ? 0 : 1]}
+                  </span>
+                </label>
                 <Button
                   type="button"
                   variant="outline"
