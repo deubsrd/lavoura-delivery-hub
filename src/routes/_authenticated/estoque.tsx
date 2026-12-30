@@ -81,6 +81,7 @@ const UNIDADE_MEDIDA_NOME: Record<UnidadeMedida, string> = {
   caixa: "Caixa",
   metro: "Metro",
 };
+type Filtro = Categoria | "todos";
 /** Janela usada para calcular o consumo por dia. */
 const JANELA_DIAS = 14;
 
@@ -124,7 +125,7 @@ function EstoquePage() {
     },
   });
 
-  const [categoria, setCategoria] = useState<Categoria>("delivery");
+  const [categoria, setCategoria] = useState<Filtro>("todos");
   const [gerenciandoItens, setGerenciandoItens] = useState(false);
 
   if (atendente.isLoading) {
@@ -174,19 +175,24 @@ function EstoquePage() {
 
       <ResumoAutonomia unidadeId={unidadeId} />
 
-      <div className="-mx-5 flex gap-1 overflow-x-auto border-b px-5 lg:mx-0 lg:px-0">
-        {CATEGORIAS.map((c) => (
+      <div
+        className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 lg:mx-0 lg:flex-wrap lg:px-0"
+        role="group"
+        aria-label="Filtrar por categoria"
+      >
+        {(["todos", ...CATEGORIAS] as Filtro[]).map((c) => (
           <button
             key={c}
             type="button"
+            aria-pressed={categoria === c}
             onClick={() => setCategoria(c)}
-            className={`shrink-0 whitespace-nowrap border-b-2 px-3 pb-2 text-sm font-medium transition ${
+            className={`shrink-0 whitespace-nowrap rounded-full border px-4 py-1.5 text-sm font-medium transition ${
               categoria === c
-                ? "border-accent text-foreground"
-                : "border-transparent text-muted-foreground hover:text-foreground"
+                ? "border-lavoura-terracotta bg-lavoura-terracotta text-lavoura-cream shadow-[0_4px_12px_rgb(225_124_76/0.3)]"
+                : "bg-card text-muted-foreground hover:bg-secondary hover:text-foreground"
             }`}
           >
-            {CATEGORIA_LABEL[c]}
+            {c === "todos" ? "Todos" : CATEGORIA_LABEL[c]}
           </button>
         ))}
       </div>
@@ -216,7 +222,7 @@ function ContagemDiaria({
   usuarioId,
 }: {
   unidadeId: string;
-  categoria: Categoria;
+  categoria: Filtro;
   usuarioId: string;
 }) {
   const queryClient = useQueryClient();
@@ -225,14 +231,13 @@ function ContagemDiaria({
   const itens = useQuery({
     queryKey: ["itens", unidadeId, categoria],
     queryFn: async () => {
-      const { data, error } = await supabase
+      let consulta = supabase
         .from("itens")
         .select(CAMPOS_ITEM)
         .eq("unidade_id", unidadeId)
-        .eq("categoria", categoria)
-        .eq("ativo", true)
-        .order("ordem")
-        .order("nome");
+        .eq("ativo", true);
+      if (categoria !== "todos") consulta = consulta.eq("categoria", categoria);
+      const { data, error } = await consulta.order("ordem").order("nome");
       if (error) throw error;
       return (data ?? []) as Item[];
     },
@@ -306,8 +311,9 @@ function ContagemDiaria({
   if ((itens.data ?? []).length === 0) {
     return (
       <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
-        Nenhum item cadastrado em {CATEGORIA_LABEL[categoria].toLowerCase()} ainda. Use o botão
-        "Itens" acima pra cadastrar.
+        Nenhum item cadastrado
+        {categoria === "todos" ? "" : ` em ${CATEGORIA_LABEL[categoria].toLowerCase()}`} ainda. Use
+        o botão "Itens" acima pra cadastrar.
       </p>
     );
   }
@@ -319,106 +325,115 @@ function ContagemDiaria({
     ]),
   );
 
+  const cartao = (item: Item) => {
+    const doItem = lancamentosPorItem.get(item.id) ?? [];
+    const atualizadoHoje = doItem.some((l) => l.data === hoje);
+    const referencia = doItem.find((l) => l.data !== hoje);
+    const valor = quantidades[item.id] ?? 0;
+    // A contagem que está sendo digitada entra no cálculo como a de hoje.
+    const historico = [...doItem.filter((l) => l.data !== hoje), { data: hoje, quantidade: valor }];
+    const consumo = consumoPorDia(historico, item.consumo_diario_estimado);
+    const aut = autonomia(valor, consumo, {
+      amarelo: item.limite_alerta_amarelo_dias,
+      vermelho: item.limite_alerta_vermelho_dias,
+    });
+    const medida = UNIDADE_MEDIDA_LABEL[item.unidade_medida];
+
+    return (
+      <div
+        key={item.id}
+        className={`flex items-center justify-between gap-3 rounded-xl border p-3 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-card ${
+          atualizadoHoje ? "bg-card" : "border-lavoura-terracotta/50 bg-lavoura-terracotta/5"
+        }`}
+      >
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <p className="font-medium">{item.nome}</p>
+            {!atualizadoHoje ? (
+              <Badge variant="outline" className="text-xs font-normal text-accent">
+                Não atualizado hoje
+              </Badge>
+            ) : null}
+          </div>
+          <p className="text-xs text-muted-foreground">
+            {consumo.porDia != null
+              ? `Gasta ${formatarNumero(consumo.porDia)} ${medida}/dia${consumo.origem === "estimado" ? " (estimado)" : ""}`
+              : referencia
+                ? `Última contagem: ${referencia.quantidade} ${medida} · consumo após 2 dias de contagem`
+                : "Consumo aparece após 2 dias de contagem"}
+          </p>
+          {aut.status !== "sem_dados" ? (
+            <span
+              className={`mt-1.5 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium ${STATUS_COR[aut.status]}`}
+            >
+              {aut.status === "vermelho" ? <AlertTriangle className="size-3" /> : null}
+              Dura {formatarDias(aut.dias)}
+            </span>
+          ) : null}
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            className="size-8"
+            onClick={() =>
+              setQuantidades((q) => ({
+                ...q,
+                [item.id]: Math.max(0, (q[item.id] ?? 0) - 1),
+              }))
+            }
+          >
+            <Minus className="size-3.5" />
+          </Button>
+          <label className="flex w-20 flex-col items-center gap-0.5">
+            <Input
+              type="number"
+              min={0}
+              value={valor}
+              onChange={(e) =>
+                setQuantidades((q) => ({
+                  ...q,
+                  [item.id]: Math.max(0, Number(e.target.value) || 0),
+                }))
+              }
+              className="w-full text-center"
+            />
+            <span className="text-[11px] font-medium leading-none text-muted-foreground">
+              {UNIDADE_MEDIDA_CONTAGEM[item.unidade_medida][valor === 1 ? 0 : 1]}
+            </span>
+          </label>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            className="size-8"
+            onClick={() => setQuantidades((q) => ({ ...q, [item.id]: (q[item.id] ?? 0) + 1 }))}
+          >
+            <Plus className="size-3.5" />
+          </Button>
+        </div>
+      </div>
+    );
+  };
+
+  const lista = itens.data ?? [];
   return (
     <div className="space-y-3">
-      <div className="grid gap-3 lg:grid-cols-2">
-        {(itens.data ?? []).map((item) => {
-          const doItem = lancamentosPorItem.get(item.id) ?? [];
-          const atualizadoHoje = doItem.some((l) => l.data === hoje);
-          const referencia = doItem.find((l) => l.data !== hoje);
-          const valor = quantidades[item.id] ?? 0;
-          // A contagem que está sendo digitada entra no cálculo como a de hoje.
-          const historico = [
-            ...doItem.filter((l) => l.data !== hoje),
-            { data: hoje, quantidade: valor },
-          ];
-          const consumo = consumoPorDia(historico, item.consumo_diario_estimado);
-          const aut = autonomia(valor, consumo, {
-            amarelo: item.limite_alerta_amarelo_dias,
-            vermelho: item.limite_alerta_vermelho_dias,
-          });
-          const medida = UNIDADE_MEDIDA_LABEL[item.unidade_medida];
-
-          return (
-            <div
-              key={item.id}
-              className={`flex items-center justify-between gap-3 rounded-xl border p-3 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-card ${
-                atualizadoHoje ? "bg-card" : "border-lavoura-terracotta/50 bg-lavoura-terracotta/5"
-              }`}
-            >
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <p className="font-medium">{item.nome}</p>
-                  {!atualizadoHoje ? (
-                    <Badge variant="outline" className="text-xs font-normal text-accent">
-                      Não atualizado hoje
-                    </Badge>
-                  ) : null}
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  {consumo.porDia != null
-                    ? `Gasta ${formatarNumero(consumo.porDia)} ${medida}/dia${consumo.origem === "estimado" ? " (estimado)" : ""}`
-                    : referencia
-                      ? `Última contagem: ${referencia.quantidade} ${medida} · consumo após 2 dias de contagem`
-                      : "Consumo aparece após 2 dias de contagem"}
-                </p>
-                {aut.status !== "sem_dados" ? (
-                  <span
-                    className={`mt-1.5 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium ${STATUS_COR[aut.status]}`}
-                  >
-                    {aut.status === "vermelho" ? <AlertTriangle className="size-3" /> : null}
-                    Dura {formatarDias(aut.dias)}
-                  </span>
-                ) : null}
-              </div>
-              <div className="flex shrink-0 items-center gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="icon"
-                  className="size-8"
-                  onClick={() =>
-                    setQuantidades((q) => ({
-                      ...q,
-                      [item.id]: Math.max(0, (q[item.id] ?? 0) - 1),
-                    }))
-                  }
-                >
-                  <Minus className="size-3.5" />
-                </Button>
-                <label className="flex w-20 flex-col items-center gap-0.5">
-                  <Input
-                    type="number"
-                    min={0}
-                    value={valor}
-                    onChange={(e) =>
-                      setQuantidades((q) => ({
-                        ...q,
-                        [item.id]: Math.max(0, Number(e.target.value) || 0),
-                      }))
-                    }
-                    className="w-full text-center"
-                  />
-                  <span className="text-[11px] font-medium leading-none text-muted-foreground">
-                    {UNIDADE_MEDIDA_CONTAGEM[item.unidade_medida][valor === 1 ? 0 : 1]}
-                  </span>
-                </label>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="icon"
-                  className="size-8"
-                  onClick={() =>
-                    setQuantidades((q) => ({ ...q, [item.id]: (q[item.id] ?? 0) + 1 }))
-                  }
-                >
-                  <Plus className="size-3.5" />
-                </Button>
-              </div>
+      {categoria === "todos" ? (
+        CATEGORIAS.filter((c) => lista.some((i) => i.categoria === c)).map((c) => (
+          <section key={c} className="space-y-2 pt-1">
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+              {CATEGORIA_LABEL[c]}
+            </h2>
+            <div className="grid gap-3 lg:grid-cols-2">
+              {lista.filter((i) => i.categoria === c).map(cartao)}
             </div>
-          );
-        })}
-      </div>
+          </section>
+        ))
+      ) : (
+        <div className="grid gap-3 lg:grid-cols-2">{lista.map(cartao)}</div>
+      )}
 
       <Button
         onClick={() => confirmarMutation.mutate()}
